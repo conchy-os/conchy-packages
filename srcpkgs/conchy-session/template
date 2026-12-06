@@ -1,0 +1,40 @@
+# Template file for 'conchy-session'
+pkgname=conchy-session
+version=20261206
+revision=1
+_commit=6bd0ba69292fec902b03de7a7480a44308949acb
+_config_commit=ba534e364424bcc07831c0f120459e11af7c3dec
+build_style=cargo
+create_wrksrc=yes
+build_wrksrc="conchy-session"
+hostmakedepends="pkg-config"
+depends="conchy-wm conchy-shell conchy-config dbus pipewire wireplumber elogind seatd"
+short_desc="Wayland user session orchestrator for Conchy OS (6bd0ba69)"
+maintainer="Conchy OS Team <team@conchy-os.org>"
+license="GPL-3.0-or-later"
+homepage="https://github.com/conchy-os/conchy-session"
+distfiles="https://github.com/conchy-os/conchy-session/archive/${_commit}.tar.gz>conchy-session-${_commit}.tar.gz
+ https://github.com/conchy-os/conchy-config/archive/${_config_commit}.tar.gz>conchy-config-${_config_commit}.tar.gz"
+checksum="695871a594f1229c075af35d92667270b1234043e2ea6523d55dcf6937ff2425
+ 468afdb84edbe65712e4048d192a3f657a7a20c0a1976ace04067a8869e49cd1"
+
+post_extract() {
+	mv "conchy-session-${_commit}" conchy-session
+	mv "conchy-config-${_config_commit}" config
+}
+
+pre_check() {
+	export XDG_CONFIG_HOME="$(mktemp -d "${wrksrc}/xdg-config.XXXXXX")"
+	export XDG_STATE_HOME="$(mktemp -d "${wrksrc}/xdg-state.XXXXXX")"
+	unset DBUS_SESSION_BUS_ADDRESS
+}
+
+do_install() {
+	vbin "target/${RUST_TARGET}/release/conchy-session"
+	vinstall resources/conchy.desktop 644 usr/share/wayland-sessions
+	vsconf resources/session.kdl
+	vmkdir usr/share/conchy/build-info
+	printf 'pkgname=%s\nversion=%s_%s\ncommit=%s\n' \
+		"${pkgname}" "${version}" "${revision}" "${_commit}" \
+		> "${DESTDIR}/usr/share/conchy/build-info/${pkgname}"
+}

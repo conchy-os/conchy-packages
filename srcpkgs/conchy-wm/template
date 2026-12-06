@@ -1,0 +1,65 @@
+# Template file for 'conchy-wm'
+pkgname=conchy-wm
+version=20261206
+revision=1
+_commit=285150e9e3a09406fff10bf1db4ed602795ff14d
+_smithay_commit=5ed743ff417d7fae5e8b1ef6c72e400b1fabe782
+build_style=cargo
+build_helper="qemu"
+create_wrksrc=yes
+build_wrksrc="conchy-wm"
+configure_args="--no-default-features --features dbus,screencast"
+hostmakedepends="pkg-config clang clang21-devel"
+makedepends="eudev-libudev-devel libxkbcommon-devel libinput-devel libgbm-devel
+ libdisplay-info-devel pipewire-devel pango-devel cairo-devel glib-devel
+ dbus-devel libseat-devel wayland-devel libdrm-devel pixman-devel
+ MesaLib-devel libglvnd-devel shaderc"
+depends="wayland mesa vulkan-loader pipewire wireplumber seatd elogind dbus"
+short_desc="Scrollable-tiling Wayland compositor for Conchy OS (285150e9)"
+maintainer="Conchy OS Team <team@conchy-os.org>"
+license="GPL-3.0-or-later"
+homepage="https://github.com/conchy-os/conchy-wm"
+distfiles="https://github.com/conchy-os/conchy-wm/archive/${_commit}.tar.gz>conchy-wm-${_commit}.tar.gz
+ https://github.com/conchy-os/smithay/archive/${_smithay_commit}.tar.gz>smithay-${_smithay_commit}.tar.gz"
+checksum="d98ff628cae37ca47d36b341aef3246bef26483fa7df70afaf7b9c9e481b2580
+ 43e30823e87d18caa431561d98b7bb7ab685f3ba396a954dbbb71df76c8d531b"
+
+post_extract() {
+	mv "conchy-wm-${_commit}" conchy-wm
+	mv "smithay-${_smithay_commit}" smithay
+}
+
+pre_build() {
+	export SHADERC_LIB_DIR=/usr/lib
+	export NIRI_BUILD_COMMIT="${_commit:0:8}"
+	export LIBCLANG_PATH="$(dirname "$(find /usr/lib/llvm -name 'libclang.so' | head -n1)")"
+}
+
+pre_check() {
+	export SHADERC_LIB_DIR=/usr/lib
+	export LIBCLANG_PATH="$(dirname "$(find /usr/lib/llvm -name 'libclang.so' | head -n1)")"
+	export XDG_RUNTIME_DIR="$(mktemp -d "${wrksrc}/runtime.XXXXXX")"
+	export XDG_CONFIG_HOME="$(mktemp -d "${wrksrc}/xdg-config.XXXXXX")"
+}
+
+do_check() {
+	cargo test --release --target "${RUST_TARGET}" --locked \
+		--workspace --exclude conchy-visual-tests -- --skip=::egl
+}
+
+do_install() {
+	local sh
+
+	vbin "target/${RUST_TARGET}/release/conchy-wm"
+	vsconf resources/default-config.kdl
+
+	for sh in bash fish zsh; do
+		vtargetrun "${DESTDIR}/usr/bin/conchy-wm" completions "${sh}" > "conchy-wm.${sh}"
+		vcompletion "conchy-wm.${sh}" "${sh}"
+	done
+
+	vmkdir usr/share/conchy/build-info
+	printf 'pkgname=%s\nversion=%s_%s\ncommit=%s\n' \
+		"${pkgname}" "${version}" "${revision}" "${_commit}" \
+		> "${DESTDIR}/usr/share/conchy/build-info/${pkgname}"
+}

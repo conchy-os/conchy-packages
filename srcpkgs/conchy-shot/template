@@ -1,0 +1,34 @@
+# Template file for 'conchy-shot'
+pkgname=conchy-shot
+version=20261206
+revision=1
+_commit=9d1e92551d377a0f72038778e8a870e6afdfcd62
+build_style=cargo
+hostmakedepends="pkg-config"
+makedepends="pango-devel cairo-devel glib-devel wayland-devel dbus-devel
+ libdrm-devel libgbm-devel libxkbcommon-devel vulkan-loader-devel MesaLib-devel
+ libglvnd-devel"
+depends="vulkan-loader mesa dbus dejavu-fonts-ttf"
+checkdepends="dejavu-fonts-ttf"
+short_desc="Wayland screenshot and annotation tool for Conchy OS (9d1e9255)"
+maintainer="Conchy OS Team <team@conchy-os.org>"
+license="GPL-3.0-or-later AND MIT"
+homepage="https://github.com/conchy-os/conchy-shot"
+distfiles="${homepage}/archive/${_commit}.tar.gz>conchy-shot-${_commit}.tar.gz"
+checksum=a55be8daa3fc34a6e29fa6e992b82bd510930aee42fc4bf58ff06fd32b12c3d8
+
+pre_check() {
+	export XDG_CONFIG_HOME="$(mktemp -d "${wrksrc}/xdg-config.XXXXXX")"
+	export HOME="$(mktemp -d "${wrksrc}/home.XXXXXX")"
+	unset DBUS_SESSION_BUS_ADDRESS
+}
+
+do_install() {
+	vbin "target/${RUST_TARGET}/release/conchy-shot"
+	vsconf config/shot.kdl
+	vlicense LICENSE
+	vmkdir usr/share/conchy/build-info
+	printf 'pkgname=%s\nversion=%s_%s\ncommit=%s\n' \
+		"${pkgname}" "${version}" "${revision}" "${_commit}" \
+		> "${DESTDIR}/usr/share/conchy/build-info/${pkgname}"
+}

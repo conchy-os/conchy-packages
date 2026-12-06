@@ -5,29 +5,61 @@ Official package build definitions for **Conchy OS**:
 - **Void Linux (`xbps-src` templates — Primary):** Package templates under `srcpkgs/` targeting Void Linux **`glibc`** (`x86_64` only; no `musl` builds).
 - **Arch Linux (`PKGBUILD`s — Planned Secondary Target):** Future `arch/<pkg>/PKGBUILD` recipes for installing Conchy OS components on Arch-based distributions (roadmap task `1.3.1`).
 
-> **Status:** Repository initialized. `srcpkgs/` templates and local/CI package builds will be populated in roadmap task [`1.2.1`](https://github.com/conchy-os/conchy-os/blob/main/docs/roadmap.html).
+---
+
+## Packages (`srcpkgs/`)
+
+| Package | Upstream Source | Notes |
+|---|---|---|
+| `conchy-config` | `conchy-os/conchy-config` | `org.conchy.Config` KDL daemon and CLI |
+| `conchy-wm` | `conchy-os/conchy-wm` + `conchy-os/smithay` | Scrollable-tiling Wayland compositor, completions, `default-config.kdl` |
+| `conchy-shell` | `conchy-os/conchy-shell` (+ sibling crates) | GPUI shell, polkit agent, control center, `ShellHost` |
+| `conchy-session` | `conchy-os/conchy-session` + `conchy-config` | Session supervisor + `/usr/share/wayland-sessions/conchy.desktop` |
+| `xdg-desktop-portal-conchy` | `conchy-os/conchy-portal` + `conchy-config` | Portal daemon in `/usr/libexec`, `.portal`, `conchy-portals.conf`, D-Bus `.service` files |
+| `conchy-files` | `conchy-os/conchy-files` + `conchy-config` + `conchy-portal` | File manager, `.desktop`, `org.freedesktop.FileManager1.service` |
+| `conchy-shot` | `conchy-os/conchy-shot` | Screenshot and annotation utility |
+| `conchy-lock` | `conchy-os/conchy-lock` | `ext-session-lock-v1` locker + `/etc/pam.d/conchy-lock` |
+| `conchy-vpnx` | `conchy-os/conchy-vpnx` | `conchy-vpnxd`, `conchy-vpnx`, `conchy-vpnx-tun`, D-Bus & runit helpers |
+| `mihomo` | `MetaCubeX/mihomo` | Proxy kernel with `INSTALL` capability-reapply hook |
 
 ---
 
-## Rolling Release Versioning (`YYYYMMDD`)
+## Rolling Release Metadata
 
-Conchy OS is a **continuous rolling release** with no semantic release numbers (roadmap `1.2.2`):
+Conchy OS is a **continuous rolling release** with no semantic version numbers:
 
-- `version=YYYYMMDD` (date of the build, e.g. `20261126`)
-- `version=YYYYMMDD.1` (if a second update is published on the same day)
-- `revision` is incremented for template/packaging-only rebuilds without upstream source changes
-- Every package records the upstream short git commit hash in its package metadata and `/usr/share/conchy/build-info`
+- `version=YYYYMMDD` (`YYYYMMDD.1` for a second build on the same day; `revision` for packaging-only rebuilds)
+- Upstream commit hashes are pinned via `_commit`, recorded in `short_desc`, and written to `/usr/share/conchy/build-info/<pkgname>`
 
 ---
 
-## Planned Package Layout & Roadmap
+## Building Locally with `xbps-src`
 
-1. **Component Templates (`srcpkgs/`, roadmap `1.2.1`):**
-   - `conchy-wm`, `conchy-shell`, `conchy-session`, `conchy-config`, `xdg-desktop-portal-conchy` (`conchy-portal`), `conchy-files`, `conchy-shot`, `conchy-lock`, `conchy-vpnx` (+ `mihomo`), and the Wayland session entry `/usr/share/wayland-sessions/conchy.desktop`.
-   - Initial drafts to migrate and validate live in `conchy-portal/packaging/void/`, `conchy-vpnx/packaging/void/`, and `conchy-lock/packaging/pam.d/`.
-2. **Metapackages (roadmap `1.2.3`):**
-   - `conchy-base` and `conchy-desktop` (plus future profile metapackages `conchy-gaming`, `conchy-laptop`, `conchy-dev`).
-3. **Signed XBPS Repository & CI (roadmap `1.2.4`):**
-   - Automated container rebuilds on push to `main` across component repositories and signed `xbps-rindex` repository publishing.
-4. **Arch Linux `PKGBUILD`s (roadmap `1.3.1`):**
-   - Planned `arch/<pkg>/PKGBUILD` definitions as a secondary target once Void packaging is solid.
+Copy `srcpkgs/*` into a `void-packages` checkout and build in dependency order (leaf packages first, then `conchy-vpnx`, `xdg-desktop-portal-conchy`, and `conchy-session`):
+
+```sh
+cp -a srcpkgs/* /path/to/void-packages/srcpkgs/
+cd /path/to/void-packages
+
+for pkg in \
+  conchy-config \
+  conchy-lock \
+  conchy-shot \
+  mihomo \
+  conchy-vpnx \
+  conchy-files \
+  conchy-wm \
+  conchy-shell \
+  xdg-desktop-portal-conchy \
+  conchy-session
+do
+  ./xbps-src -Q pkg "$pkg"
+done
+```
+
+Install from the generated local repository onto a clean Void Linux system:
+
+```sh
+xbps-install --repository=/path/to/void-packages/hostdir/binpkgs \
+  conchy-session conchy-lock conchy-shot xdg-desktop-portal-conchy conchy-vpnx conchy-files
+```

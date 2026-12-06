@@ -1,0 +1,42 @@
+# Template file for 'xdg-desktop-portal-conchy'
+pkgname=xdg-desktop-portal-conchy
+version=20261206
+revision=1
+_commit=ff5bab512c4c10d4534b57e6b1d6e2c1e62db135
+_config_commit=ba534e364424bcc07831c0f120459e11af7c3dec
+build_style=cargo
+create_wrksrc=yes
+build_wrksrc="conchy-portal"
+make_build_args="-p xdg-desktop-portal-conchy"
+hostmakedepends="pkg-config"
+depends="xdg-desktop-portal dbus conchy-files conchy-shell conchy-shot"
+short_desc="XDG desktop portal backend for Conchy OS (ff5bab51)"
+maintainer="Conchy OS Team <team@conchy-os.org>"
+license="GPL-3.0-or-later"
+homepage="https://github.com/conchy-os/conchy-portal"
+distfiles="https://github.com/conchy-os/conchy-portal/archive/${_commit}.tar.gz>conchy-portal-${_commit}.tar.gz
+ https://github.com/conchy-os/conchy-config/archive/${_config_commit}.tar.gz>conchy-config-${_config_commit}.tar.gz"
+checksum="694d0bb9b01d8c3e59707eef82517d646d6d08c1c36a9dff0509e9665fe5b457
+ 468afdb84edbe65712e4048d192a3f657a7a20c0a1976ace04067a8869e49cd1"
+
+post_extract() {
+	mv "conchy-portal-${_commit}" conchy-portal
+	mv "conchy-config-${_config_commit}" conchy-config
+}
+
+pre_check() {
+	export XDG_CONFIG_HOME="$(mktemp -d "${wrksrc}/xdg-config.XXXXXX")"
+	unset DBUS_SESSION_BUS_ADDRESS
+}
+
+do_install() {
+	vinstall "target/${RUST_TARGET}/release/xdg-desktop-portal-conchy" 755 usr/libexec
+	vinstall data/conchy.portal 644 usr/share/xdg-desktop-portal/portals
+	vinstall data/conchy-portals.conf 644 usr/share/xdg-desktop-portal
+	vinstall data/org.freedesktop.impl.portal.desktop.conchy.service 644 usr/share/dbus-1/services
+	vinstall data/org.conchy.Portal.FilesHost.service 644 usr/share/dbus-1/services
+	vmkdir usr/share/conchy/build-info
+	printf 'pkgname=%s\nversion=%s_%s\ncommit=%s\n' \
+		"${pkgname}" "${version}" "${revision}" "${_commit}" \
+		> "${DESTDIR}/usr/share/conchy/build-info/${pkgname}"
+}

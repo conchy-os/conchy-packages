@@ -1,0 +1,37 @@
+# Template file for 'conchy-lock'
+pkgname=conchy-lock
+version=20261206
+revision=1
+_commit=54ca9d203f44d8a9e0f51dba9a267ae31b969cad
+build_style=cargo
+make_build_args="-p conchy-lock"
+hostmakedepends="pkg-config clang clang21-devel"
+makedepends="pam-devel wayland-devel libxkbcommon-devel"
+depends="pam dejavu-fonts-ttf"
+conf_files="/etc/pam.d/conchy-lock"
+short_desc="Wayland ext-session-lock screen locker for Conchy OS (54ca9d20)"
+maintainer="Conchy OS Team <team@conchy-os.org>"
+license="GPL-3.0-or-later"
+homepage="https://github.com/conchy-os/conchy-lock"
+distfiles="${homepage}/archive/${_commit}.tar.gz>conchy-lock-${_commit}.tar.gz"
+checksum=c57238f69837fc7837836b9bdb38035483a8019608b4294f7cd39c8849b04cc5
+
+pre_build() {
+	export LIBCLANG_PATH="$(dirname "$(find /usr/lib/llvm -name 'libclang.so' | head -n1)")"
+}
+
+pre_check() {
+	export LIBCLANG_PATH="$(dirname "$(find /usr/lib/llvm -name 'libclang.so' | head -n1)")"
+	export XDG_CONFIG_HOME="$(mktemp -d "${wrksrc}/xdg-config.XXXXXX")"
+	export HOME="$(mktemp -d "${wrksrc}/home.XXXXXX")"
+}
+
+do_install() {
+	vbin "target/${RUST_TARGET}/release/conchy-lock"
+	vinstall packaging/pam.d/conchy-lock 644 etc/pam.d
+	vsconf config/lock.kdl
+	vmkdir usr/share/conchy/build-info
+	printf 'pkgname=%s\nversion=%s_%s\ncommit=%s\n' \
+		"${pkgname}" "${version}" "${revision}" "${_commit}" \
+		> "${DESTDIR}/usr/share/conchy/build-info/${pkgname}"
+}
