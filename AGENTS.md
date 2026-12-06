@@ -21,7 +21,7 @@ These rules apply across all `conchy-os` repositories:
    - Before starting a task, check its `depends` and any referenced `decisions[]` (`affects`). If a dependency is incomplete or a required decision is unresolved, stop and ask the user.
    - Read `AGENTS.md` in every repository touched by the task.
    - Verify every item in `done_when` and report concrete verification results.
-   - When finishing a roadmap task, update its `status` in `conchy-os/roadmap.json` in the same PR/change (once `roadmap.json` exists), and follow `conchy-os/.agents/skills/conchy-dev/SKILL.md` once added (`8.1.3`).
+   - When finishing a roadmap task, update its `status` in `conchy-os/roadmap.json` in the same PR/change, and follow [`../conchy-os/.agents/skills/conchy-dev/SKILL.md`](../conchy-os/.agents/skills/conchy-dev/SKILL.md).
 
 ---
 
