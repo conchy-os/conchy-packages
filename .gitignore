@@ -1,0 +1,8 @@
+binpkgs/
+hostdir/
+void-packages/
+masterdir/
+*.pem
+*.xbps
+*.sig2
+.cache/

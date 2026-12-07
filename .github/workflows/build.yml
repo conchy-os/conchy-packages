@@ -1,0 +1,174 @@
+name: Build and publish XBPS repository
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+    inputs:
+      rebuild_all:
+        description: Rebuild all packages ignoring cached binpkgs
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build-xbps:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - name: Checkout conchy-packages
+        uses: actions/checkout@v4
+
+      - name: Checkout void-packages
+        uses: actions/checkout@v4
+        with:
+          repository: void-linux/void-packages
+          path: void-packages
+          fetch-depth: 1
+
+      - name: Overlay Conchy templates
+        run: |
+          mkdir -p hostdir/binpkgs hostdir/sources hostdir/cargo hostdir/repocache-x86_64
+          cp -a srcpkgs/* void-packages/srcpkgs/
+
+      - name: Restore XBPS and Cargo caches
+        uses: actions/cache@v4
+        with:
+          path: |
+            hostdir/binpkgs
+            hostdir/sources
+            hostdir/cargo
+            hostdir/repocache-x86_64
+          key: xbps-x86_64-${{ hashFiles('srcpkgs/**') }}
+          restore-keys: |
+            xbps-x86_64-
+
+      - name: Build packages natively inside Void Linux
+        env:
+          REBUILD_ALL: ${{ inputs.rebuild_all || false }}
+        run: |
+          if [ "$REBUILD_ALL" = "true" ]; then
+            rm -rf hostdir/binpkgs/*.xbps* hostdir/binpkgs/*-repodata
+          fi
+          docker run --rm \
+            -e XBPS_CHROOT_CMD=ethereal \
+            -e XBPS_ALLOW_CHROOT_BREAKOUT=yes \
+            -v "$PWD/hostdir/repocache-x86_64:/var/cache/xbps" \
+            -v "$PWD/void-packages:/hostrepo" \
+            -v "$PWD/hostdir:/hostdata" \
+            ghcr.io/void-linux/void-glibc-full:latest sh -c '
+              set -eu
+              xbps-install -Syu xbps >/dev/null
+              xbps-install -Sy bash libarchive binutils file patch gawk less libxcrypt-devel git gcc make >/dev/null
+              git config --global --add safe.directory /hostrepo
+              git config --global --add safe.directory /void-packages
+              ln -sfn / /hostrepo/masterdir
+              xbps-uhelper arch > /.xbps_chroot_init
+              cd /hostrepo
+              for pkg in \
+                conchy-config \
+                conchy-doctor \
+                conchy-lock \
+                conchy-greet \
+                conchy-idle \
+                conchy-shot \
+                mihomo \
+                conchy-vpnx \
+                xdg-desktop-portal-conchy \
+                conchy-files \
+                conchy-wm \
+                conchy-shell \
+                conchy-session \
+                conchy-base \
+                conchy-desktop
+              do
+                eval "$(
+                  XBPS_TARGET_MACHINE=x86_64
+                  . "/hostrepo/srcpkgs/${pkg}/template"
+                  echo "target_pkg=${pkgname}-${version}_${revision}.x86_64.xbps"
+                )"
+                if [ -f "/hostdata/binpkgs/${target_pkg}" ]; then
+                  echo "==> Cached: ${target_pkg}"
+                else
+                  echo "==> Building: ${pkg} (${target_pkg})"
+                  ./xbps-src -H /hostdata -Q pkg "${pkg}"
+                fi
+              done
+            '
+
+      - name: Assemble and sign x86_64 repository
+        env:
+          XBPS_PRIVATE_KEY: ${{ secrets.XBPS_PRIVATE_KEY }}
+        run: |
+          if [ -z "${XBPS_PRIVATE_KEY}" ]; then
+            echo "XBPS_PRIVATE_KEY secret is not configured" >&2
+            exit 1
+          fi
+          mkdir -p _site/x86_64 _site/keys
+          cp -a keys/*.plist _site/keys/
+
+          # Include only current package versions declared by srcpkgs/*/template
+          for tmpl in srcpkgs/*/template; do
+            eval "$(
+              XBPS_TARGET_MACHINE=x86_64
+              . "$tmpl"
+              echo "pkgfile=${pkgname}-${version}_${revision}.x86_64.xbps"
+            )"
+            cp -a "hostdir/binpkgs/${pkgfile}" "_site/x86_64/"
+          done
+
+          key_dir="$(mktemp -d)"
+          trap 'rm -rf "$key_dir"' EXIT
+          printf '%s\n' "${XBPS_PRIVATE_KEY}" > "${key_dir}/priv.pem"
+          chmod 600 "${key_dir}/priv.pem"
+
+          docker run --rm \
+            -v "$PWD/_site/x86_64:/repo" \
+            -v "${key_dir}:/keys:ro" \
+            ghcr.io/void-linux/void-glibc-full:latest sh -c '
+              set -eu
+              cd /repo
+              xbps-rindex -a /repo/*.xbps
+              xbps-rindex -S --privkey /keys/priv.pem --signedby "Conchy OS Release <release@conchy-os.org>" /repo/*.xbps
+              xbps-rindex -s --privkey /keys/priv.pem --signedby "Conchy OS Release <release@conchy-os.org>" /repo
+            '
+
+          cat > _site/index.html <<'HTML'
+          <!doctype html>
+          <html lang="en">
+          <head><meta charset="utf-8"><title>Conchy OS XBPS Repository</title></head>
+          <body>
+          <h1>Conchy OS XBPS Repository (x86_64)</h1>
+          <p>Add <code>repository=https://conchy-os.github.io/conchy-packages/x86_64</code> to <code>/etc/xbps.d/10-conchy.conf</code> and copy the public key from <a href="keys/">keys/</a> into <code>/var/db/xbps/keys/</code>.</p>
+          <p><a href="x86_64/x86_64-repodata">x86_64-repodata</a></p>
+          </body>
+          </html>
+          HTML
+
+      - name: Upload GitHub Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: build-xbps
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

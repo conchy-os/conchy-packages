@@ -1,0 +1,44 @@
+# Template file for 'conchy-greet'
+pkgname=conchy-greet
+_commit=f7ae461d90e64b385c0127398dd003a3fa2e36e5
+_lock_commit=f52ff8edf33da705813e4a610a3d88446aa28bdf
+version=20261207.1+gf7ae461
+revision=1
+build_style=cargo
+create_wrksrc=yes
+build_wrksrc="conchy-greet"
+hostmakedepends="pkg-config clang clang21-devel"
+makedepends="wayland-devel libxkbcommon-devel"
+depends="greetd wayland libxkbcommon dejavu-fonts-ttf conchy-wm"
+checkdepends="dejavu-fonts-ttf"
+short_desc="Wayland layer-shell greeter for greetd on Conchy OS (f7ae461d)"
+maintainer="Conchy OS Team <team@conchy-os.org>"
+license="GPL-3.0-or-later"
+homepage="https://github.com/conchy-os/conchy-greet"
+distfiles="https://github.com/conchy-os/conchy-greet/archive/${_commit}.tar.gz>conchy-greet-${_commit}.tar.gz
+ https://github.com/conchy-os/conchy-lock/archive/${_lock_commit}.tar.gz>conchy-lock-${_lock_commit}.tar.gz"
+checksum="ce6569270b8b1a93e69063ab7a4e45d62c40876066655016e85b05d05b292bc8
+ 88822ebd87810342fb6cab3d6eedfaa17f2527df58b32cc6b5441484437d3d37"
+
+post_extract() {
+	mv "conchy-greet-${_commit}" conchy-greet
+	mv "conchy-lock-${_lock_commit}" conchy-lock
+}
+
+pre_build() {
+	export LIBCLANG_PATH="$(dirname "$(find /usr/lib/llvm -name 'libclang.so' | head -n1)")"
+}
+
+pre_check() {
+	export LIBCLANG_PATH="$(dirname "$(find /usr/lib/llvm -name 'libclang.so' | head -n1)")"
+	export XDG_CONFIG_HOME="$(mktemp -d "${wrksrc}/xdg-config.XXXXXX")"
+	export HOME="$(mktemp -d "${wrksrc}/home.XXXXXX")"
+}
+
+do_install() {
+	vbin "target/${RUST_TARGET}/release/conchy-greet"
+	vmkdir usr/share/conchy/build-info
+	printf 'pkg=%s\npkgname=%s\nversion=%s_%s\ncommit=%s\ndate=%s\n' \
+		"${pkgname}" "${pkgname}" "${version}" "${revision}" "${_commit}" "${version%%.*}" \
+		> "${DESTDIR}/usr/share/conchy/build-info/${pkgname}"
+}

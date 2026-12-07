@@ -1,0 +1,17 @@
+case "${ACTION}" in
+post)
+	if [ -f usr/share/conchy/greetd/config.toml ]; then
+		if [ ! -e etc/greetd/config.toml ] || grep -q 'agreety' etc/greetd/config.toml 2>/dev/null; then
+			mkdir -p etc/greetd
+			cp usr/share/conchy/greetd/config.toml etc/greetd/config.toml
+			chmod 644 etc/greetd/config.toml
+		fi
+	fi
+	if id _greeter >/dev/null 2>&1; then
+		usermod -aG video,input,_seatd _greeter 2>/dev/null || :
+	fi
+	if command -v dconf >/dev/null 2>&1; then
+		dconf update 2>/dev/null || :
+	fi
+	;;
+esac

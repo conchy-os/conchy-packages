@@ -1,0 +1,37 @@
+# Template file for 'conchy-idle'
+pkgname=conchy-idle
+_commit=dc4aca17f69d0f4eea8f17b68f864c8c533e1222
+_config_commit=9b335f05d6cbecd597a3f51aa899822cb74658ff
+version=20261207.1+gdc4aca1
+revision=1
+build_style=cargo
+create_wrksrc=yes
+build_wrksrc="conchy-idle"
+hostmakedepends="pkg-config"
+depends="dbus elogind conchy-lock conchy-config conchy-wm"
+short_desc="Idle management and pre-sleep locking daemon for Conchy OS (dc4aca17)"
+maintainer="Conchy OS Team <team@conchy-os.org>"
+license="MIT OR Apache-2.0"
+homepage="https://github.com/conchy-os/conchy-idle"
+distfiles="https://github.com/conchy-os/conchy-idle/archive/${_commit}.tar.gz>conchy-idle-${_commit}.tar.gz
+ https://github.com/conchy-os/conchy-config/archive/${_config_commit}.tar.gz>conchy-config-${_config_commit}.tar.gz"
+checksum="991ded382606df6d3d49ac0962bded18b5c330ac75f96755144d4a5525fec6a8
+ 382cf65caff055face2d53d077c07c7f7fb221f628fec2fabbaca9814ab86085"
+
+post_extract() {
+	mv "conchy-idle-${_commit}" conchy-idle
+	mv "conchy-config-${_config_commit}" conchy-config
+}
+
+pre_check() {
+	export XDG_CONFIG_HOME="$(mktemp -d "${wrksrc}/xdg-config.XXXXXX")"
+	unset DBUS_SESSION_BUS_ADDRESS WAYLAND_DISPLAY
+}
+
+do_install() {
+	vbin "target/${RUST_TARGET}/release/conchy-idle"
+	vmkdir usr/share/conchy/build-info
+	printf 'pkg=%s\npkgname=%s\nversion=%s_%s\ncommit=%s\ndate=%s\n' \
+		"${pkgname}" "${pkgname}" "${version}" "${revision}" "${_commit}" "${version%%.*}" \
+		> "${DESTDIR}/usr/share/conchy/build-info/${pkgname}"
+}

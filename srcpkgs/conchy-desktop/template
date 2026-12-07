@@ -1,0 +1,34 @@
+# Template file for 'conchy-desktop'
+pkgname=conchy-desktop
+version=20261207.1
+revision=1
+depends="conchy-base conchy-shell conchy-files conchy-shot
+ xdg-desktop-portal-conchy xdg-desktop-portal xdg-user-dirs xdg-utils
+ dconf gvfs libnotify alacritty wl-clipboard shared-mime-info
+ adwaita-icon-theme papirus-icon-theme xcursor-themes hicolor-icon-theme
+ librsvg dejavu-fonts-ttf noto-fonts-ttf noto-fonts-emoji font-awesome6
+ nerd-fonts-symbols-ttf"
+conf_files="
+ /etc/elogind/logind.conf.d/10-conchy.conf
+ /etc/dconf/profile/user
+ /etc/dconf/db/local.d/00-conchy"
+short_desc="Full Conchy OS Wayland desktop environment metapackage"
+maintainer="Conchy OS Team <team@conchy-os.org>"
+license="GPL-3.0-or-later"
+homepage="https://github.com/conchy-os/conchy-packages"
+
+do_install() {
+	vinstall "${FILESDIR}/greetd-config.toml" 644 usr/share/conchy/greetd config.toml
+	vinstall "${FILESDIR}/10-conchy-logind.conf" 644 etc/elogind/logind.conf.d 10-conchy.conf
+	vinstall "${FILESDIR}/gtk-settings.ini" 644 etc/skel/.config/gtk-3.0 settings.ini
+	vinstall "${FILESDIR}/gtk-settings.ini" 644 etc/skel/.config/gtk-4.0 settings.ini
+	vinstall "${FILESDIR}/environment-10-conchy.conf" 644 etc/skel/.config/environment.d 10-conchy.conf
+	vinstall "${FILESDIR}/cursor-index.theme" 644 etc/skel/.icons/default index.theme
+	vinstall "${FILESDIR}/dconf-profile-user" 644 etc/dconf/profile user
+	vinstall "${FILESDIR}/dconf-00-conchy" 644 etc/dconf/db/local.d 00-conchy
+
+	vmkdir usr/share/conchy/build-info
+	printf 'pkg=%s\npkgname=%s\nversion=%s_%s\ncommit=%s\ndate=%s\n' \
+		"${pkgname}" "${pkgname}" "${version}" "${revision}" "conchy-packages" "${version%%.*}" \
+		> "${DESTDIR}/usr/share/conchy/build-info/${pkgname}"
+}

@@ -1,12 +1,12 @@
 # Template file for 'conchy-shell'
 pkgname=conchy-shell
-version=20261206
+_commit=be8f50ccdffa70ef742b800c9f144e4303faf0c7
+_wm_commit=b32602ddcbea72685fa3c0ca29786ae41197d9b8
+_config_commit=9b335f05d6cbecd597a3f51aa899822cb74658ff
+_vpnx_commit=f605e86f70a696f87f2deb8137a6f74572e3284d
+_portal_commit=9fd881b0f71f1c3a6148c2a49b7bc9168385b96a
+version=20261207.1+gbe8f50c
 revision=1
-_commit=d417d3d86fcc93b91812a72fdd935e5189458a8a
-_wm_commit=285150e9e3a09406fff10bf1db4ed602795ff14d
-_config_commit=ba534e364424bcc07831c0f120459e11af7c3dec
-_vpnx_commit=18fe7cce10b28de74a1f67348bed559fc9053fd9
-_portal_commit=ff5bab512c4c10d4534b57e6b1d6e2c1e62db135
 build_style=cargo
 create_wrksrc=yes
 build_wrksrc="conchy-shell"
@@ -17,8 +17,10 @@ makedepends="pipewire-devel pulseaudio-devel eudev-libudev-devel wayland-devel
  xcb-util-keysyms-devel xcb-util-renderutil-devel xcb-util-image-devel
  libX11-devel libXext-devel libXcursor-devel libXi-devel libXrandr-devel
  fontconfig-devel freetype-devel vulkan-loader-devel"
-depends="vulkan-loader mesa pipewire wireplumber polkit elogind dbus wl-clipboard dejavu-fonts-ttf"
-short_desc="GPUI Wayland desktop shell and control center (d417d3d8)"
+depends="vulkan-loader mesa mesa-vulkan-lavapipe libxkbcommon-x11 pipewire wireplumber
+ polkit elogind dbus wl-clipboard dejavu-fonts-ttf conchy-lock conchy-config"
+checkdepends="dejavu-fonts-ttf"
+short_desc="GPUI Wayland desktop shell and control center (be8f50cc)"
 maintainer="Conchy OS Team <team@conchy-os.org>"
 license="GPL-3.0-or-later AND ISC AND MIT"
 homepage="https://github.com/conchy-os/conchy-shell"
@@ -27,11 +29,11 @@ distfiles="https://github.com/conchy-os/conchy-shell/archive/${_commit}.tar.gz>c
  https://github.com/conchy-os/conchy-config/archive/${_config_commit}.tar.gz>conchy-config-${_config_commit}.tar.gz
  https://github.com/conchy-os/conchy-vpnx/archive/${_vpnx_commit}.tar.gz>conchy-vpnx-${_vpnx_commit}.tar.gz
  https://github.com/conchy-os/conchy-portal/archive/${_portal_commit}.tar.gz>conchy-portal-${_portal_commit}.tar.gz"
-checksum="b0ddb5aa34226cd404da7a7d62083eeeebce5ddf8f40d3285c1719e7b377681b
- d98ff628cae37ca47d36b341aef3246bef26483fa7df70afaf7b9c9e481b2580
- 468afdb84edbe65712e4048d192a3f657a7a20c0a1976ace04067a8869e49cd1
- 4a15aff5ca0dcfa5cc68cb0a0e12a04f590a69f838a5fc8f6f210845815890c8
- 694d0bb9b01d8c3e59707eef82517d646d6d08c1c36a9dff0509e9665fe5b457"
+checksum="47a0ad32d568930807469c7b58a05307fc6066b95fdd33ea31f082f97f72350b
+ b039b689b06ff61f9a5eab317dc9246e3fbd7112794216315c5a321fe20c470a
+ 382cf65caff055face2d53d077c07c7f7fb221f628fec2fabbaca9814ab86085
+ 8d8ec641b66e5eb9ea54730c5686698183fdaa62b85f07a50f3a41eea1cc21f1
+ e69faa79380915940ed5908869adcd94efb905916c67dacbe0eabab57abd335e"
 
 post_extract() {
 	mv "conchy-shell-${_commit}" conchy-shell
@@ -53,12 +55,18 @@ pre_check() {
 	unset WAYLAND_DISPLAY DISPLAY DBUS_SESSION_BUS_ADDRESS
 }
 
+do_check() {
+	cargo test --release --target "${RUST_TARGET}" --locked --workspace
+}
+
 do_install() {
 	vbin "target/${RUST_TARGET}/release/conchy-shell"
+	vinstall config/shell.kdl 644 usr/share/conchy/defaults shell.kdl
+	vinstall config/theme.kdl 644 usr/share/conchy/defaults theme.kdl
 	vsconf config/shell.kdl
 	vlicense crates/assets/icons/LICENSE
 	vmkdir usr/share/conchy/build-info
-	printf 'pkgname=%s\nversion=%s_%s\ncommit=%s\n' \
-		"${pkgname}" "${version}" "${revision}" "${_commit}" \
+	printf 'pkg=%s\npkgname=%s\nversion=%s_%s\ncommit=%s\ndate=%s\n' \
+		"${pkgname}" "${pkgname}" "${version}" "${revision}" "${_commit}" "${version%%.*}" \
 		> "${DESTDIR}/usr/share/conchy/build-info/${pkgname}"
 }

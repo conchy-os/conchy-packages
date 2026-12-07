@@ -1,20 +1,21 @@
 # Template file for 'conchy-lock'
 pkgname=conchy-lock
-version=20261206
+_commit=f52ff8edf33da705813e4a610a3d88446aa28bdf
+version=20261207.1+gf52ff8e
 revision=1
-_commit=54ca9d203f44d8a9e0f51dba9a267ae31b969cad
 build_style=cargo
 make_build_args="-p conchy-lock"
 hostmakedepends="pkg-config clang clang21-devel"
 makedepends="pam-devel wayland-devel libxkbcommon-devel"
 depends="pam dejavu-fonts-ttf"
+checkdepends="dejavu-fonts-ttf"
 conf_files="/etc/pam.d/conchy-lock"
-short_desc="Wayland ext-session-lock screen locker for Conchy OS (54ca9d20)"
+short_desc="Wayland ext-session-lock screen locker for Conchy OS (f52ff8ed)"
 maintainer="Conchy OS Team <team@conchy-os.org>"
 license="GPL-3.0-or-later"
 homepage="https://github.com/conchy-os/conchy-lock"
 distfiles="${homepage}/archive/${_commit}.tar.gz>conchy-lock-${_commit}.tar.gz"
-checksum=c57238f69837fc7837836b9bdb38035483a8019608b4294f7cd39c8849b04cc5
+checksum=88822ebd87810342fb6cab3d6eedfaa17f2527df58b32cc6b5441484437d3d37
 
 pre_build() {
 	export LIBCLANG_PATH="$(dirname "$(find /usr/lib/llvm -name 'libclang.so' | head -n1)")"
@@ -26,12 +27,17 @@ pre_check() {
 	export HOME="$(mktemp -d "${wrksrc}/home.XXXXXX")"
 }
 
+do_check() {
+	cargo test --release --target "${RUST_TARGET}" --locked --workspace
+}
+
 do_install() {
 	vbin "target/${RUST_TARGET}/release/conchy-lock"
 	vinstall packaging/pam.d/conchy-lock 644 etc/pam.d
+	vinstall config/lock.kdl 644 usr/share/conchy/defaults lock.kdl
 	vsconf config/lock.kdl
 	vmkdir usr/share/conchy/build-info
-	printf 'pkgname=%s\nversion=%s_%s\ncommit=%s\n' \
-		"${pkgname}" "${version}" "${revision}" "${_commit}" \
+	printf 'pkg=%s\npkgname=%s\nversion=%s_%s\ncommit=%s\ndate=%s\n' \
+		"${pkgname}" "${pkgname}" "${version}" "${revision}" "${_commit}" "${version%%.*}" \
 		> "${DESTDIR}/usr/share/conchy/build-info/${pkgname}"
 }

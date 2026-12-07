@@ -1,9 +1,9 @@
 # Template file for 'conchy-wm'
 pkgname=conchy-wm
-version=20261206
+_commit=b32602ddcbea72685fa3c0ca29786ae41197d9b8
+_smithay_commit=8faed9c652ebffeabdb2eace6f64fc06d190caf7
+version=20261207.1+gb32602d
 revision=1
-_commit=285150e9e3a09406fff10bf1db4ed602795ff14d
-_smithay_commit=5ed743ff417d7fae5e8b1ef6c72e400b1fabe782
 build_style=cargo
 build_helper="qemu"
 create_wrksrc=yes
@@ -14,15 +14,16 @@ makedepends="eudev-libudev-devel libxkbcommon-devel libinput-devel libgbm-devel
  libdisplay-info-devel pipewire-devel pango-devel cairo-devel glib-devel
  dbus-devel libseat-devel wayland-devel libdrm-devel pixman-devel
  MesaLib-devel libglvnd-devel shaderc"
-depends="wayland mesa vulkan-loader pipewire wireplumber seatd elogind dbus"
-short_desc="Scrollable-tiling Wayland compositor for Conchy OS (285150e9)"
+depends="wayland mesa vulkan-loader mesa-vulkan-lavapipe pipewire wireplumber seatd elogind dbus"
+checkdepends="dejavu-fonts-ttf"
+short_desc="Scrollable-tiling Wayland compositor for Conchy OS (b32602dd)"
 maintainer="Conchy OS Team <team@conchy-os.org>"
 license="GPL-3.0-or-later"
 homepage="https://github.com/conchy-os/conchy-wm"
 distfiles="https://github.com/conchy-os/conchy-wm/archive/${_commit}.tar.gz>conchy-wm-${_commit}.tar.gz
  https://github.com/conchy-os/smithay/archive/${_smithay_commit}.tar.gz>smithay-${_smithay_commit}.tar.gz"
-checksum="d98ff628cae37ca47d36b341aef3246bef26483fa7df70afaf7b9c9e481b2580
- 43e30823e87d18caa431561d98b7bb7ab685f3ba396a954dbbb71df76c8d531b"
+checksum="b039b689b06ff61f9a5eab317dc9246e3fbd7112794216315c5a321fe20c470a
+ 66e6e4fb9f6dc72372cdf0eaa296baa6cc4730606083deaaaeca8663e9e7d46a"
 
 post_extract() {
 	mv "conchy-wm-${_commit}" conchy-wm
@@ -51,6 +52,8 @@ do_install() {
 	local sh
 
 	vbin "target/${RUST_TARGET}/release/conchy-wm"
+	vinstall resources/default-config.kdl 644 usr/share/conchy/defaults wm.kdl
+	vinstall resources/greeter-config.kdl 644 usr/share/conchy/defaults greeter.kdl
 	vsconf resources/default-config.kdl
 
 	for sh in bash fish zsh; do
@@ -59,7 +62,7 @@ do_install() {
 	done
 
 	vmkdir usr/share/conchy/build-info
-	printf 'pkgname=%s\nversion=%s_%s\ncommit=%s\n' \
-		"${pkgname}" "${version}" "${revision}" "${_commit}" \
+	printf 'pkg=%s\npkgname=%s\nversion=%s_%s\ncommit=%s\ndate=%s\n' \
+		"${pkgname}" "${pkgname}" "${version}" "${revision}" "${_commit}" "${version%%.*}" \
 		> "${DESTDIR}/usr/share/conchy/build-info/${pkgname}"
 }

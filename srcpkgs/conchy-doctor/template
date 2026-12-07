@@ -1,0 +1,28 @@
+# Template file for 'conchy-doctor'
+pkgname=conchy-doctor
+_commit=e086ab8010d989ff2f8ba67d874406233c87973a
+version=20261207.2+ge086ab8
+revision=1
+build_style=cargo
+hostmakedepends="pkg-config"
+depends="dbus"
+short_desc="System diagnostics and redacted bug-report collector for Conchy OS (e086ab80)"
+maintainer="Conchy OS Team <team@conchy-os.org>"
+license="GPL-3.0-or-later"
+homepage="https://github.com/conchy-os/conchy-doctor"
+distfiles="${homepage}/archive/${_commit}.tar.gz>conchy-doctor-${_commit}.tar.gz"
+checksum=91ca69588d3f37814b7d8a0d7e6c8617f18c6835af2c11ff77e61e631bb61974
+
+pre_check() {
+	export XDG_CONFIG_HOME="$(mktemp -d "${wrksrc}/xdg-config.XXXXXX")"
+	export HOME="$(mktemp -d "${wrksrc}/home.XXXXXX")"
+	unset DBUS_SESSION_BUS_ADDRESS WAYLAND_DISPLAY DISPLAY
+}
+
+do_install() {
+	vbin "target/${RUST_TARGET}/release/conchy-doctor"
+	vmkdir usr/share/conchy/build-info
+	printf 'pkg=%s\npkgname=%s\nversion=%s_%s\ncommit=%s\ndate=%s\n' \
+		"${pkgname}" "${pkgname}" "${version}" "${revision}" "${_commit}" "${version%%.*}" \
+		> "${DESTDIR}/usr/share/conchy/build-info/${pkgname}"
+}
