@@ -1,0 +1,57 @@
+# Maintainer: Conchy OS Team <team@conchy-os.org>
+_pkgname=conchy-system
+pkgname="${_pkgname}-git"
+pkgver=20261209.r0.0000000
+pkgrel=1
+pkgdesc="Declarative system state and migration runner for Conchy OS"
+arch=('x86_64')
+url="https://github.com/conchy-os/conchy-system"
+license=('GPL-3.0-or-later')
+depends=('systemd' 'shadow')
+makedepends=('cargo' 'git' 'pkgconf')
+provides=("${_pkgname}")
+conflicts=("${_pkgname}")
+source=("${_pkgname}::git+${url}.git")
+sha256sums=('SKIP')
+
+pkgver() {
+    cd "${srcdir}/${_pkgname}"
+    printf '%s.r%s.%s' \
+        "$(git log -1 --format=%cd --date=format:%Y%m%d)" \
+        "$(git rev-list --count HEAD)" \
+        "$(git rev-parse --short=7 HEAD)"
+}
+
+prepare() {
+    cd "${srcdir}/${_pkgname}"
+    export RUSTUP_TOOLCHAIN=stable
+    cargo fetch --locked --target "$(rustc -vV | sed -n 's/host: //p')"
+}
+
+build() {
+    cd "${srcdir}/${_pkgname}"
+    export RUSTUP_TOOLCHAIN=stable
+    export CARGO_TARGET_DIR=target
+    cargo build --frozen --release
+}
+
+check() {
+    cd "${srcdir}/${_pkgname}"
+    export RUSTUP_TOOLCHAIN=stable
+    export CARGO_TARGET_DIR=target
+    export HOME="$(mktemp -d "${srcdir}/home.XXXXXX")"
+    cargo test --frozen --release
+}
+
+package() {
+    cd "${srcdir}/${_pkgname}"
+    install -Dm755 target/release/conchy-system "${pkgdir}/usr/bin/conchy-system"
+    install -Dm644 resources/10-conchy-base.kdl "${pkgdir}/usr/share/conchy/system/10-conchy-base.kdl"
+
+    local commit
+    commit="$(git rev-parse HEAD)"
+    install -dm755 "${pkgdir}/usr/share/conchy/build-info"
+    printf 'pkg=%s\npkgname=%s\nversion=%s-%s\ncommit=%s\ndate=%s\n' \
+        "${pkgname}" "${_pkgname}" "${pkgver}" "${pkgrel}" "${commit}" "${pkgver%%.*}" \
+        > "${pkgdir}/usr/share/conchy/build-info/${_pkgname}"
+}

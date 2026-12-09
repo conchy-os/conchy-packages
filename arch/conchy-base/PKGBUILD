@@ -1,0 +1,41 @@
+# Maintainer: Conchy OS Team <team@conchy-os.org>
+pkgname=conchy-base
+pkgver=20261209.1
+pkgrel=1
+pkgdesc="Core session stack metapackage for Conchy OS on Arch Linux"
+arch=('any')
+url="https://github.com/conchy-os/conchy-packages"
+license=('GPL-3.0-or-later')
+depends=(
+    'conchy-system'
+    'conchy-config'
+    'conchy-session'
+    'conchy-idle'
+    'conchy-wm'
+    'conchy-doctor'
+    'conchy-lock'
+    'conchy-greet'
+    'conchy-vpnx'
+    'mihomo'
+    'dbus'
+    'systemd'
+    'polkit'
+    'seatd'
+    'greetd'
+    'networkmanager'
+    'chrony'
+    'vulkan-icd-loader'
+    'mesa'
+    'vulkan-swrast'
+    'pipewire'
+    'wireplumber'
+    'pipewire-alsa'
+    'pipewire-pulse'
+)
+
+package() {
+    install -dm755 "${pkgdir}/usr/share/conchy/build-info"
+    printf 'pkg=%s\npkgname=%s\nversion=%s-%s\ncommit=%s\ndate=%s\n' \
+        "${pkgname}" "${pkgname}" "${pkgver}" "${pkgrel}" "conchy-packages" "${pkgver%%.*}" \
+        > "${pkgdir}/usr/share/conchy/build-info/${pkgname}"
+}

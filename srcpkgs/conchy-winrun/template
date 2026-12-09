@@ -1,0 +1,31 @@
+# Template file for 'conchy-winrun'
+pkgname=conchy-winrun
+_commit=main
+version=20261209.1
+revision=1
+build_style=cargo
+wrksrc="conchy-winrun-${_commit}"
+hostmakedepends="pkg-config"
+depends="wine winetricks dbus"
+short_desc="Windows application and Wine/Proton prefix launcher for Conchy OS"
+maintainer="Conchy OS Team <team@conchy-os.org>"
+license="GPL-3.0-or-later"
+homepage="https://github.com/conchy-os/conchy-winrun"
+distfiles="${homepage}/archive/${_commit}.tar.gz>conchy-winrun-${version}.tar.gz"
+# Pin _commit and sha256 checksum once upstream main commit is published
+checksum=0000000000000000000000000000000000000000000000000000000000000000
+
+pre_check() {
+	export HOME="$(mktemp -d "${wrksrc}/home.XXXXXX")"
+	export XDG_CONFIG_HOME="$(mktemp -d "${wrksrc}/xdg-config.XXXXXX")"
+	export XDG_DATA_HOME="$(mktemp -d "${wrksrc}/xdg-data.XXXXXX")"
+	unset DBUS_SESSION_BUS_ADDRESS
+}
+
+do_install() {
+	vbin "target/${RUST_TARGET}/release/conchy-winrun"
+	vmkdir usr/share/conchy/build-info
+	printf 'pkg=%s\npkgname=%s\nversion=%s_%s\ncommit=%s\ndate=%s\n' \
+		"${pkgname}" "${pkgname}" "${version}" "${revision}" "${_commit}" "${version%%.*}" \
+		> "${DESTDIR}/usr/share/conchy/build-info/${pkgname}"
+}

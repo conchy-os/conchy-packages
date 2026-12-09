@@ -1,0 +1,51 @@
+# Maintainer: Conchy OS Team <team@conchy-os.org>
+pkgname=conchy-desktop
+pkgver=20261209.1
+pkgrel=1
+pkgdesc="Full Conchy OS Wayland desktop environment metapackage for Arch Linux"
+arch=('any')
+url="https://github.com/conchy-os/conchy-packages"
+license=('GPL-3.0-or-later')
+depends=(
+    'conchy-base'
+    'conchy-shell'
+    'conchy-files'
+    'conchy-shot'
+    'conchy-rec'
+    'conchy-skill'
+    'conchy-pkg'
+    'conchy-snap-boot'
+    'conchy-dev'
+    'snap-pac'
+    'snapper'
+    'cryptsetup'
+    'e2fsprogs'
+    'dosfstools'
+    'efibootmgr'
+    'xdg-desktop-portal-conchy'
+    'xdg-desktop-portal'
+    'xdg-user-dirs'
+    'xdg-utils'
+    'dconf'
+    'gvfs'
+    'libnotify'
+    'alacritty'
+    'wl-clipboard'
+    'shared-mime-info'
+    'adwaita-icon-theme'
+    'papirus-icon-theme'
+    'hicolor-icon-theme'
+    'librsvg'
+    'ttf-dejavu'
+    'noto-fonts'
+    'noto-fonts-emoji'
+    'ttf-font-awesome'
+    'ttf-nerd-fonts-symbols'
+)
+
+package() {
+    install -dm755 "${pkgdir}/usr/share/conchy/build-info"
+    printf 'pkg=%s\npkgname=%s\nversion=%s-%s\ncommit=%s\ndate=%s\n' \
+        "${pkgname}" "${pkgname}" "${pkgver}" "${pkgrel}" "conchy-packages" "${pkgver%%.*}" \
+        > "${pkgdir}/usr/share/conchy/build-info/${pkgname}"
+}

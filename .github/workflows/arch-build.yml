@@ -1,0 +1,167 @@
+name: Build and publish Arch Linux repository
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'arch/**'
+      - '.github/workflows/arch-build.yml'
+  workflow_dispatch:
+    inputs:
+      rebuild_all:
+        description: Rebuild all Arch packages ignoring cached packages
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages-arch
+  cancel-in-progress: false
+
+jobs:
+  build-arch:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - name: Checkout conchy-packages
+        uses: actions/checkout@v4
+
+      - name: Restore Arch package and Cargo caches
+        uses: actions/cache@v4
+        with:
+          path: |
+            arch-cache/pkgdest
+            arch-cache/cargo
+          key: arch-x86_64-${{ hashFiles('arch/**') }}
+          restore-keys: |
+            arch-x86_64-
+
+      - name: Build Arch packages and generate .SRCINFO in archlinux container
+        env:
+          REBUILD_ALL: ${{ inputs.rebuild_all || false }}
+        run: |
+          mkdir -p arch-cache/pkgdest arch-cache/cargo arch-srcinfo _site/arch/x86_64
+          if [ "$REBUILD_ALL" = "true" ]; then
+            rm -rf arch-cache/pkgdest/*.pkg.tar.*
+          fi
+          chmod -R a+rwx arch-cache arch-srcinfo _site
+
+          docker run --rm \
+            -v "$PWD:/work" \
+            -v "$PWD/arch-cache/pkgdest:/pkgdest" \
+            -v "$PWD/arch-cache/cargo:/cargo" \
+            -v "$PWD/arch-srcinfo:/srcinfo" \
+            archlinux:latest bash -c '
+              set -euo pipefail
+              pacman -Syu --noconfirm --needed \
+                base-devel git rust clang cmake nasm perl pkgconf \
+                wayland libxkbcommon libxkbcommon-x11 libxcb xcb-util \
+                xcb-util-wm xcb-util-keysyms xcb-util-renderutil xcb-util-image \
+                fontconfig freetype2 pipewire wireplumber libpulse polkit \
+                dbus libdrm mesa vulkan-icd-loader vulkan-swrast libglvnd \
+                shaderc libinput libdisplay-info pango cairo glib2 pixman \
+                seatd pam ttf-dejavu
+
+              useradd -m builder
+              echo "builder ALL=(ALL) NOPASSWD: ALL" > /etc/sudoers.d/builder
+              mkdir -p /build /localrepo
+              chown -R builder:builder /build /localrepo /pkgdest /cargo /srcinfo
+
+              for pkg in \
+                conchy-config-git \
+                conchy-system-git \
+                conchy-snap-boot-git \
+                conchy-pkg-git \
+                conchy-dev-git \
+                conchy-install-git \
+                conchy-doctor-git \
+                conchy-lock-git \
+                conchy-greet-git \
+                conchy-idle-git \
+                conchy-shot-git \
+                conchy-rec-git \
+                conchy-winrun-git \
+                conchy-skill-git \
+                conchy-vpnx-git \
+                xdg-desktop-portal-conchy-git \
+                conchy-files-git \
+                conchy-wm-git \
+                conchy-shell-git \
+                conchy-session-git \
+                conchy-base \
+                conchy-desktop \
+                conchy-gaming \
+                conchy-laptop
+              do
+                echo "==> Processing ${pkg}"
+                rm -rf "/build/${pkg}"
+                cp -a "/work/arch/${pkg}" "/build/${pkg}"
+                chown -R builder:builder "/build/${pkg}"
+
+                su - builder -c "
+                  set -euo pipefail
+                  export CARGO_HOME=/cargo
+                  export PKGDEST=/pkgdest
+                  cd /build/${pkg}
+                  makepkg --printsrcinfo > /srcinfo/${pkg}.SRCINFO
+                  makepkg --noconfirm --nodeps --cleanbuild
+                "
+              done
+            '
+
+      - name: Assemble pacman repository (conchy.db.tar.gz)
+        run: |
+          cp -a arch-cache/pkgdest/*.pkg.tar.* _site/arch/x86_64/
+
+          docker run --rm \
+            -v "$PWD/_site/arch/x86_64:/repo" \
+            archlinux:latest bash -c '
+              set -euo pipefail
+              cd /repo
+              repo-add -R -n -p conchy.db.tar.gz *.pkg.tar.*
+            '
+
+          cat > _site/arch/index.html <<'HTML'
+          <!doctype html>
+          <html lang="en">
+          <head><meta charset="utf-8"><title>Conchy OS Arch Linux Repository</title></head>
+          <body>
+          <h1>Conchy OS Arch Linux Repository (x86_64)</h1>
+          <p>Add to <code>/etc/pacman.conf</code>:</p>
+          <pre>[conchy]
+          SigLevel = Optional TrustAll
+          Server = https://conchy-os.github.io/conchy-packages/arch/$arch</pre>
+          <p><a href="x86_64/conchy.db.tar.gz">x86_64/conchy.db.tar.gz</a></p>
+          </body>
+          </html>
+          HTML
+
+      - name: Upload .SRCINFO bundle for AUR publishing
+        uses: actions/upload-artifact@v4
+        with:
+          name: arch-srcinfo
+          path: arch-srcinfo/*.SRCINFO
+
+      - name: Upload GitHub Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: build-arch
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Deploy Arch repository to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

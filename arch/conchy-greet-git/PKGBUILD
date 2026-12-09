@@ -1,0 +1,60 @@
+# Maintainer: Conchy OS Team <team@conchy-os.org>
+_pkgname=conchy-greet
+pkgname="${_pkgname}-git"
+pkgver=20261209.r0.0000000
+pkgrel=1
+pkgdesc="Wayland layer-shell greeter for greetd on Conchy OS"
+arch=('x86_64')
+url="https://github.com/conchy-os/conchy-greet"
+license=('GPL-3.0-or-later')
+depends=('greetd' 'wayland' 'libxkbcommon' 'ttf-dejavu' 'conchy-wm')
+makedepends=('cargo' 'clang' 'git' 'pkgconf')
+provides=("${_pkgname}")
+conflicts=("${_pkgname}")
+source=(
+    "${_pkgname}::git+${url}.git"
+    "conchy-lock::git+https://github.com/conchy-os/conchy-lock.git"
+)
+sha256sums=('SKIP' 'SKIP')
+
+pkgver() {
+    cd "${srcdir}/${_pkgname}"
+    printf '%s.r%s.%s' \
+        "$(git log -1 --format=%cd --date=format:%Y%m%d)" \
+        "$(git rev-list --count HEAD)" \
+        "$(git rev-parse --short=7 HEAD)"
+}
+
+prepare() {
+    cd "${srcdir}/${_pkgname}"
+    export RUSTUP_TOOLCHAIN=stable
+    cargo fetch --locked --target "$(rustc -vV | sed -n 's/host: //p')"
+}
+
+build() {
+    cd "${srcdir}/${_pkgname}"
+    export RUSTUP_TOOLCHAIN=stable
+    export CARGO_TARGET_DIR=target
+    cargo build --frozen --release
+}
+
+check() {
+    cd "${srcdir}/${_pkgname}"
+    export RUSTUP_TOOLCHAIN=stable
+    export CARGO_TARGET_DIR=target
+    export XDG_CONFIG_HOME="$(mktemp -d "${srcdir}/xdg-config.XXXXXX")"
+    export HOME="$(mktemp -d "${srcdir}/home.XXXXXX")"
+    cargo test --frozen --release
+}
+
+package() {
+    cd "${srcdir}/${_pkgname}"
+    install -Dm755 target/release/conchy-greet "${pkgdir}/usr/bin/conchy-greet"
+
+    local commit
+    commit="$(git rev-parse HEAD)"
+    install -dm755 "${pkgdir}/usr/share/conchy/build-info"
+    printf 'pkg=%s\npkgname=%s\nversion=%s-%s\ncommit=%s\ndate=%s\n' \
+        "${pkgname}" "${_pkgname}" "${pkgver}" "${pkgrel}" "${commit}" "${pkgver%%.*}" \
+        > "${pkgdir}/usr/share/conchy/build-info/${_pkgname}"
+}

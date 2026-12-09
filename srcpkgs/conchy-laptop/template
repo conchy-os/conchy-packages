@@ -1,0 +1,19 @@
+# Template file for 'conchy-laptop'
+pkgname=conchy-laptop
+version=20261209.1
+revision=1
+depends="conchy-desktop
+ power-profiles-daemon upower fprintd libfprint brightnessctl"
+short_desc="Laptop metapackage for Conchy OS (power profiles, battery, fingerprint, backlight)"
+maintainer="Conchy OS Team <team@conchy-os.org>"
+license="GPL-3.0-or-later"
+homepage="https://github.com/conchy-os/conchy-packages"
+
+do_install() {
+	vinstall "${FILESDIR}/20-conchy-laptop.kdl" 644 usr/share/conchy/system
+
+	vmkdir usr/share/conchy/build-info
+	printf 'pkg=%s\npkgname=%s\nversion=%s_%s\ncommit=%s\ndate=%s\n' \
+		"${pkgname}" "${pkgname}" "${version}" "${revision}" "conchy-packages" "${version%%.*}" \
+		> "${DESTDIR}/usr/share/conchy/build-info/${pkgname}"
+}

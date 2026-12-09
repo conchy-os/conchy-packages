@@ -1,0 +1,60 @@
+# Maintainer: Conchy OS Team <team@conchy-os.org>
+_pkgname=conchy-lock
+pkgname="${_pkgname}-git"
+pkgver=20261209.r0.0000000
+pkgrel=1
+pkgdesc="Wayland ext-session-lock screen locker for Conchy OS"
+arch=('x86_64')
+url="https://github.com/conchy-os/conchy-lock"
+license=('GPL-3.0-or-later')
+depends=('pam' 'wayland' 'libxkbcommon' 'ttf-dejavu')
+makedepends=('cargo' 'clang' 'git' 'pkgconf')
+backup=('etc/pam.d/conchy-lock')
+provides=("${_pkgname}")
+conflicts=("${_pkgname}")
+source=("${_pkgname}::git+${url}.git")
+sha256sums=('SKIP')
+
+pkgver() {
+    cd "${srcdir}/${_pkgname}"
+    printf '%s.r%s.%s' \
+        "$(git log -1 --format=%cd --date=format:%Y%m%d)" \
+        "$(git rev-list --count HEAD)" \
+        "$(git rev-parse --short=7 HEAD)"
+}
+
+prepare() {
+    cd "${srcdir}/${_pkgname}"
+    export RUSTUP_TOOLCHAIN=stable
+    cargo fetch --locked --target "$(rustc -vV | sed -n 's/host: //p')"
+}
+
+build() {
+    cd "${srcdir}/${_pkgname}"
+    export RUSTUP_TOOLCHAIN=stable
+    export CARGO_TARGET_DIR=target
+    cargo build --frozen --release -p conchy-lock
+}
+
+check() {
+    cd "${srcdir}/${_pkgname}"
+    export RUSTUP_TOOLCHAIN=stable
+    export CARGO_TARGET_DIR=target
+    export XDG_CONFIG_HOME="$(mktemp -d "${srcdir}/xdg-config.XXXXXX")"
+    export HOME="$(mktemp -d "${srcdir}/home.XXXXXX")"
+    cargo test --frozen --release --workspace
+}
+
+package() {
+    cd "${srcdir}/${_pkgname}"
+    install -Dm755 target/release/conchy-lock "${pkgdir}/usr/bin/conchy-lock"
+    install -Dm644 packaging/pam.d/conchy-lock "${pkgdir}/etc/pam.d/conchy-lock"
+    install -Dm644 config/lock.kdl "${pkgdir}/usr/share/conchy/defaults/lock.kdl"
+
+    local commit
+    commit="$(git rev-parse HEAD)"
+    install -dm755 "${pkgdir}/usr/share/conchy/build-info"
+    printf 'pkg=%s\npkgname=%s\nversion=%s-%s\ncommit=%s\ndate=%s\n' \
+        "${pkgname}" "${_pkgname}" "${pkgver}" "${pkgrel}" "${commit}" "${pkgver%%.*}" \
+        > "${pkgdir}/usr/share/conchy/build-info/${_pkgname}"
+}

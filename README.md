@@ -3,7 +3,7 @@
 Official package build definitions for **Conchy OS**:
 
 - **Void Linux (`xbps-src` templates — Primary):** Package templates under `srcpkgs/` targeting Void Linux **`glibc`** (`x86_64` only; no `musl` builds).
-- **Arch Linux (`PKGBUILD`s — Planned Secondary Target):** Future `arch/<pkg>/PKGBUILD` recipes for installing Conchy OS components on Arch-based distributions (roadmap task `1.3.1`).
+- **Arch Linux (`PKGBUILD`s — Secondary Target):** `arch/<pkg>-git/PKGBUILD` recipes and metapackages for Arch-based distributions, published both as a GitHub Pages `[conchy]` pacman repository (`arch/x86_64/`) and as `-git` AUR packages (see [arch/README.md](arch/README.md)).
 
 ---
 

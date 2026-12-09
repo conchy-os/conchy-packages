@@ -86,6 +86,9 @@ jobs:
                 conchy-greet \
                 conchy-idle \
                 conchy-shot \
+                conchy-rec \
+                conchy-winrun \
+                conchy-skill \
                 mihomo \
                 conchy-vpnx \
                 xdg-desktop-portal-conchy \
@@ -94,7 +97,9 @@ jobs:
                 conchy-shell \
                 conchy-session \
                 conchy-base \
-                conchy-desktop
+                conchy-desktop \
+                conchy-gaming \
+                conchy-laptop
               do
                 eval "$(
                   XBPS_TARGET_MACHINE=x86_64

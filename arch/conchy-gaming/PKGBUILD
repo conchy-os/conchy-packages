@@ -1,0 +1,35 @@
+# Maintainer: Conchy OS Team <team@conchy-os.org>
+pkgname=conchy-gaming
+pkgver=20261209.1
+pkgrel=1
+pkgdesc="Gaming metapackage for Conchy OS on Arch Linux (Steam, 32-bit Vulkan/GL, Wine, MangoHud, gamescope)"
+arch=('any')
+url="https://github.com/conchy-os/conchy-packages"
+license=('GPL-3.0-or-later')
+# Requires [multilib] enabled in /etc/pacman.conf
+depends=(
+    'conchy-desktop'
+    'conchy-winrun'
+    'steam'
+    'lib32-mesa'
+    'lib32-vulkan-icd-loader'
+    'wine'
+    'winetricks'
+    'gamemode'
+    'lib32-gamemode'
+    'mangohud'
+    'lib32-mangohud'
+    'gamescope'
+)
+source=('20-conchy-gaming.kdl')
+sha256sums=('SKIP')
+
+package() {
+    install -Dm644 "${srcdir}/20-conchy-gaming.kdl" \
+        "${pkgdir}/usr/share/conchy/system/20-conchy-gaming.kdl"
+
+    install -dm755 "${pkgdir}/usr/share/conchy/build-info"
+    printf 'pkg=%s\npkgname=%s\nversion=%s-%s\ncommit=%s\ndate=%s\n' \
+        "${pkgname}" "${pkgname}" "${pkgver}" "${pkgrel}" "conchy-packages" "${pkgver%%.*}" \
+        > "${pkgdir}/usr/share/conchy/build-info/${pkgname}"
+}

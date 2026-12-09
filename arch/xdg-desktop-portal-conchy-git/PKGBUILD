@@ -1,0 +1,66 @@
+# Maintainer: Conchy OS Team <team@conchy-os.org>
+_pkgname=xdg-desktop-portal-conchy
+pkgname="${_pkgname}-git"
+pkgver=20261209.r0.0000000
+pkgrel=1
+pkgdesc="XDG desktop portal backend for Conchy OS"
+arch=('x86_64')
+url="https://github.com/conchy-os/conchy-portal"
+license=('GPL-3.0-or-later')
+depends=('xdg-desktop-portal' 'dbus' 'conchy-files' 'conchy-shell' 'conchy-shot')
+makedepends=('cargo' 'git' 'pkgconf')
+provides=("${_pkgname}" 'xdg-desktop-portal-impl')
+conflicts=("${_pkgname}")
+source=(
+    "conchy-portal::git+${url}.git"
+    "conchy-config::git+https://github.com/conchy-os/conchy-config.git"
+)
+sha256sums=('SKIP' 'SKIP')
+
+pkgver() {
+    cd "${srcdir}/conchy-portal"
+    printf '%s.r%s.%s' \
+        "$(git log -1 --format=%cd --date=format:%Y%m%d)" \
+        "$(git rev-list --count HEAD)" \
+        "$(git rev-parse --short=7 HEAD)"
+}
+
+prepare() {
+    cd "${srcdir}/conchy-portal"
+    export RUSTUP_TOOLCHAIN=stable
+    cargo fetch --locked --target "$(rustc -vV | sed -n 's/host: //p')"
+}
+
+build() {
+    cd "${srcdir}/conchy-portal"
+    export RUSTUP_TOOLCHAIN=stable
+    export CARGO_TARGET_DIR=target
+    cargo build --frozen --release -p xdg-desktop-portal-conchy
+}
+
+check() {
+    cd "${srcdir}/conchy-portal"
+    export RUSTUP_TOOLCHAIN=stable
+    export CARGO_TARGET_DIR=target
+    export XDG_CONFIG_HOME="$(mktemp -d "${srcdir}/xdg-config.XXXXXX")"
+    unset DBUS_SESSION_BUS_ADDRESS
+    cargo test --frozen --release --workspace
+}
+
+package() {
+    cd "${srcdir}/conchy-portal"
+    install -Dm755 target/release/xdg-desktop-portal-conchy "${pkgdir}/usr/libexec/xdg-desktop-portal-conchy"
+    install -Dm644 data/conchy.portal "${pkgdir}/usr/share/xdg-desktop-portal/portals/conchy.portal"
+    install -Dm644 data/conchy-portals.conf "${pkgdir}/usr/share/xdg-desktop-portal/conchy-portals.conf"
+    install -Dm644 data/org.freedesktop.impl.portal.desktop.conchy.service \
+        "${pkgdir}/usr/share/dbus-1/services/org.freedesktop.impl.portal.desktop.conchy.service"
+    install -Dm644 data/org.conchy.Portal.FilesHost.service \
+        "${pkgdir}/usr/share/dbus-1/services/org.conchy.Portal.FilesHost.service"
+
+    local commit
+    commit="$(git rev-parse HEAD)"
+    install -dm755 "${pkgdir}/usr/share/conchy/build-info"
+    printf 'pkg=%s\npkgname=%s\nversion=%s-%s\ncommit=%s\ndate=%s\n' \
+        "${pkgname}" "${_pkgname}" "${pkgver}" "${pkgrel}" "${commit}" "${pkgver%%.*}" \
+        > "${pkgdir}/usr/share/conchy/build-info/${_pkgname}"
+}

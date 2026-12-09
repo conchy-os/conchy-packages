@@ -1,0 +1,13 @@
+// Declarative gaming profile for Conchy OS on Arch Linux (`conchy-gaming`)
+// Applies kernel/ulimit tuning for Steam, Wine, and Proton.
+
+sysctl {
+    vm.max_map_count 2147483642
+}
+
+// Kernel ntsync synchronization primitive for Wine/Proton (Linux 6.14+)
+modules-load "ntsync"
+
+// Raise open file descriptor limits for Wine/Proton/esync/fsync games
+limits "gaming-nofile-soft" domain="*" limit_type="soft" item="nofile" value="524288"
+limits "gaming-nofile-hard" domain="*" limit_type="hard" item="nofile" value="1048576"

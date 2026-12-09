@@ -1,0 +1,5 @@
+// Declarative laptop profile for Conchy OS (`conchy-laptop`)
+// Enables power-profiles-daemon for balanced/performance/power-saver switching.
+// Avoids TLP to prevent conflicts with power-profiles-daemon.
+
+service "power-profiles-daemon" enabled=true

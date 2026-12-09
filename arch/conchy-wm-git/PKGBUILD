@@ -1,0 +1,76 @@
+# Maintainer: Conchy OS Team <team@conchy-os.org>
+_pkgname=conchy-wm
+pkgname="${_pkgname}-git"
+pkgver=20261209.r0.0000000
+pkgrel=1
+pkgdesc="Scrollable-tiling Wayland compositor for Conchy OS"
+arch=('x86_64')
+url="https://github.com/conchy-os/conchy-wm"
+license=('GPL-3.0-or-later')
+depends=('wayland' 'mesa' 'vulkan-icd-loader' 'vulkan-swrast' 'pipewire'
+         'wireplumber' 'seatd' 'systemd' 'dbus' 'libxkbcommon' 'libinput'
+         'libdisplay-info' 'pango' 'cairo' 'glib2' 'libdrm' 'pixman'
+         'libglvnd' 'shaderc')
+makedepends=('cargo' 'clang' 'git' 'pkgconf')
+checkdepends=('ttf-dejavu')
+provides=("${_pkgname}")
+conflicts=("${_pkgname}")
+source=(
+    "${_pkgname}::git+${url}.git"
+    "smithay::git+https://github.com/conchy-os/smithay.git"
+)
+sha256sums=('SKIP' 'SKIP')
+
+pkgver() {
+    cd "${srcdir}/${_pkgname}"
+    printf '%s.r%s.%s' \
+        "$(git log -1 --format=%cd --date=format:%Y%m%d)" \
+        "$(git rev-list --count HEAD)" \
+        "$(git rev-parse --short=7 HEAD)"
+}
+
+prepare() {
+    cd "${srcdir}/${_pkgname}"
+    export RUSTUP_TOOLCHAIN=stable
+    cargo fetch --locked --target "$(rustc -vV | sed -n 's/host: //p')"
+}
+
+build() {
+    cd "${srcdir}/${_pkgname}"
+    export RUSTUP_TOOLCHAIN=stable
+    export CARGO_TARGET_DIR=target
+    export SHADERC_LIB_DIR=/usr/lib
+    export NIRI_BUILD_COMMIT="$(git rev-parse --short=8 HEAD)"
+    cargo build --frozen --release --no-default-features --features dbus,screencast,systemd
+}
+
+check() {
+    cd "${srcdir}/${_pkgname}"
+    export RUSTUP_TOOLCHAIN=stable
+    export CARGO_TARGET_DIR=target
+    export SHADERC_LIB_DIR=/usr/lib
+    export XDG_RUNTIME_DIR="$(mktemp -d "${srcdir}/runtime.XXXXXX")"
+    export XDG_CONFIG_HOME="$(mktemp -d "${srcdir}/xdg-config.XXXXXX")"
+    cargo test --frozen --release --workspace --exclude conchy-visual-tests -- --skip=::egl
+}
+
+package() {
+    cd "${srcdir}/${_pkgname}"
+    install -Dm755 target/release/conchy-wm "${pkgdir}/usr/bin/conchy-wm"
+    install -Dm644 resources/default-config.kdl "${pkgdir}/usr/share/conchy/defaults/wm.kdl"
+    install -Dm644 resources/greeter-config.kdl "${pkgdir}/usr/share/conchy/defaults/greeter.kdl"
+
+    install -dm755 "${pkgdir}/usr/share/bash-completion/completions"
+    install -dm755 "${pkgdir}/usr/share/fish/vendor_completions.d"
+    install -dm755 "${pkgdir}/usr/share/zsh/site-functions"
+    "${pkgdir}/usr/bin/conchy-wm" completions bash > "${pkgdir}/usr/share/bash-completion/completions/conchy-wm"
+    "${pkgdir}/usr/bin/conchy-wm" completions fish > "${pkgdir}/usr/share/fish/vendor_completions.d/conchy-wm.fish"
+    "${pkgdir}/usr/bin/conchy-wm" completions zsh > "${pkgdir}/usr/share/zsh/site-functions/_conchy-wm"
+
+    local commit
+    commit="$(git rev-parse HEAD)"
+    install -dm755 "${pkgdir}/usr/share/conchy/build-info"
+    printf 'pkg=%s\npkgname=%s\nversion=%s-%s\ncommit=%s\ndate=%s\n' \
+        "${pkgname}" "${_pkgname}" "${pkgver}" "${pkgrel}" "${commit}" "${pkgver%%.*}" \
+        > "${pkgdir}/usr/share/conchy/build-info/${_pkgname}"
+}
