@@ -1,11 +1,11 @@
 # Template file for 'conchy-shell'
 pkgname=conchy-shell
-_commit=10551f39a5c38e11cc6235dc4f40c456349b3b2a
-_wm_commit=b32602ddcbea72685fa3c0ca29786ae41197d9b8
-_config_commit=9b335f05d6cbecd597a3f51aa899822cb74658ff
+_commit=1cc3ce26437bd6aad1eee81f6040a4f642745c53
+_wm_commit=1e1ebccd730e5b4768be02163426735f1ad4c77c
+_config_commit=3e3246d179619bf2d937d4c939435edfdc5c28ea
 _vpnx_commit=f605e86f70a696f87f2deb8137a6f74572e3284d
 _portal_commit=9fd881b0f71f1c3a6148c2a49b7bc9168385b96a
-version=20261207.2+g10551f3
+version=20261208.1+g1cc3ce2
 revision=1
 build_style=cargo
 create_wrksrc=yes
@@ -20,7 +20,7 @@ makedepends="pipewire-devel pulseaudio-devel eudev-libudev-devel wayland-devel
 depends="vulkan-loader mesa mesa-vulkan-lavapipe libxkbcommon-x11 pipewire wireplumber
  polkit elogind dbus wl-clipboard dejavu-fonts-ttf conchy-lock conchy-config"
 checkdepends="dejavu-fonts-ttf"
-short_desc="GPUI Wayland desktop shell and control center (10551f39)"
+short_desc="GPUI Wayland desktop shell and control center (1cc3ce26)"
 maintainer="Conchy OS Team <team@conchy-os.org>"
 license="GPL-3.0-or-later AND ISC AND MIT"
 homepage="https://github.com/conchy-os/conchy-shell"
@@ -29,9 +29,9 @@ distfiles="https://github.com/conchy-os/conchy-shell/archive/${_commit}.tar.gz>c
  https://github.com/conchy-os/conchy-config/archive/${_config_commit}.tar.gz>conchy-config-${_config_commit}.tar.gz
  https://github.com/conchy-os/conchy-vpnx/archive/${_vpnx_commit}.tar.gz>conchy-vpnx-${_vpnx_commit}.tar.gz
  https://github.com/conchy-os/conchy-portal/archive/${_portal_commit}.tar.gz>conchy-portal-${_portal_commit}.tar.gz"
-checksum="b0a0ee33985fe7f845ca8dd8121c7efac567e51c6399d5edfc993dad5c6846f3
- b039b689b06ff61f9a5eab317dc9246e3fbd7112794216315c5a321fe20c470a
- 382cf65caff055face2d53d077c07c7f7fb221f628fec2fabbaca9814ab86085
+checksum="44349bd6d7be95f9af9974f5e5427ee9d855287e1d9fbb8f61a16a6fd8d46c6a
+ fa1f72bc1b62c8fc6549090a13b46fe16461f2c696d886f43afa5371a3847f45
+ 3792afc2fe1627523c548edd0a41403111a40ee30bbb78a7a85d4d0612d51ffc
  8d8ec641b66e5eb9ea54730c5686698183fdaa62b85f07a50f3a41eea1cc21f1
  e69faa79380915940ed5908869adcd94efb905916c67dacbe0eabab57abd335e"
 

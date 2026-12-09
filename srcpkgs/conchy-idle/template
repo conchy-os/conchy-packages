@@ -1,22 +1,22 @@
 # Template file for 'conchy-idle'
 pkgname=conchy-idle
-_commit=dc4aca17f69d0f4eea8f17b68f864c8c533e1222
-_config_commit=9b335f05d6cbecd597a3f51aa899822cb74658ff
-version=20261207.1+gdc4aca1
+_commit=402d3496bf17cecb7c62b02d7191b9789d1f5322
+_config_commit=3e3246d179619bf2d937d4c939435edfdc5c28ea
+version=20261208.1+g402d349
 revision=1
 build_style=cargo
 create_wrksrc=yes
 build_wrksrc="conchy-idle"
 hostmakedepends="pkg-config"
 depends="dbus elogind conchy-lock conchy-config conchy-wm"
-short_desc="Idle management and pre-sleep locking daemon for Conchy OS (dc4aca17)"
+short_desc="Idle management and pre-sleep locking daemon for Conchy OS (402d3496)"
 maintainer="Conchy OS Team <team@conchy-os.org>"
 license="MIT OR Apache-2.0"
 homepage="https://github.com/conchy-os/conchy-idle"
 distfiles="https://github.com/conchy-os/conchy-idle/archive/${_commit}.tar.gz>conchy-idle-${_commit}.tar.gz
  https://github.com/conchy-os/conchy-config/archive/${_config_commit}.tar.gz>conchy-config-${_config_commit}.tar.gz"
-checksum="991ded382606df6d3d49ac0962bded18b5c330ac75f96755144d4a5525fec6a8
- 382cf65caff055face2d53d077c07c7f7fb221f628fec2fabbaca9814ab86085"
+checksum="4a556ca1d042082caa4c8215b573ebdd93ee28157379ff341ba19e4754f0229b
+ 3792afc2fe1627523c548edd0a41403111a40ee30bbb78a7a85d4d0612d51ffc"
 
 post_extract() {
 	mv "conchy-idle-${_commit}" conchy-idle

@@ -13,5 +13,9 @@ post)
 	if command -v dconf >/dev/null 2>&1; then
 		dconf update 2>/dev/null || :
 	fi
+	if [ -x usr/bin/conchy-system ]; then
+		usr/bin/conchy-system --root . apply >/dev/null 2>&1 || :
+		usr/bin/conchy-system --root . migrate >/dev/null 2>&1 || :
+	fi
 	;;
 esac

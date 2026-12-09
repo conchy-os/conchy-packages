@@ -1,0 +1,2 @@
+// Declarative snapshot scheduler activation for Conchy OS.
+service "snooze-hourly" enabled=true

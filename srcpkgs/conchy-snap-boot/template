@@ -1,0 +1,29 @@
+# Template file for 'conchy-snap-boot'
+pkgname=conchy-snap-boot
+_commit=aa5e3a2c1ea1284ca4f43ef46a149a30b18bf935
+version=20261208.1+gaa5e3a2
+revision=1
+build_style=cargo
+build_helper="qemu"
+hostmakedepends="pkg-config"
+depends="limine snapper snooze btrfs-progs util-linux"
+short_desc="Limine Btrfs snapshot boot generator and detector for Conchy OS (aa5e3a2c)"
+maintainer="Conchy OS Team <team@conchy-os.org>"
+license="GPL-3.0-or-later"
+homepage="https://github.com/conchy-os/conchy-snap-boot"
+distfiles="${homepage}/archive/${_commit}.tar.gz>conchy-snap-boot-${_commit}.tar.gz"
+checksum=a15863edb1ae9d98f00f37d96243bf4523eea57c88cdff270fb26a7080fa73b4
+
+pre_check() {
+	export HOME="$(mktemp -d "${wrksrc}/home.XXXXXX")"
+}
+
+do_install() {
+	vbin "target/${RUST_TARGET}/release/conchy-snap-boot"
+	vtargetrun "${DESTDIR}/usr/bin/conchy-snap-boot" install-hook --root "${DESTDIR}"
+	vinstall "${FILESDIR}/20-conchy-snapshots.kdl" 644 usr/share/conchy/system
+	vmkdir usr/share/conchy/build-info
+	printf 'pkg=%s\npkgname=%s\nversion=%s_%s\ncommit=%s\ndate=%s\n' \
+		"${pkgname}" "${pkgname}" "${version}" "${revision}" "${_commit}" "${version%%.*}" \
+		> "${DESTDIR}/usr/share/conchy/build-info/${pkgname}"
+}

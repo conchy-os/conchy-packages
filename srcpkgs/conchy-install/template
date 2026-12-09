@@ -1,0 +1,31 @@
+# Template file for 'conchy-install'
+pkgname=conchy-install
+_commit=b9421ae9a188376914fbc6565ee85c283acbb9a3
+version=20261208.1+gb9421ae
+revision=1
+build_style=cargo
+make_build_args="-p conchy-install"
+hostmakedepends="pkg-config"
+depends="btrfs-progs cryptsetup dosfstools e2fsprogs efibootmgr gptfdisk limine parted snapper snooze util-linux xbps"
+short_desc="Interactive TUI and unattended installer for Conchy OS (b9421ae9)"
+maintainer="Conchy OS Team <team@conchy-os.org>"
+license="GPL-3.0-or-later"
+homepage="https://github.com/conchy-os/conchy-install"
+distfiles="${homepage}/archive/${_commit}.tar.gz>conchy-install-${_commit}.tar.gz"
+checksum=40b4f4adad0c4831c65ab1f665a59c29034739ad06981da4cf80e04f2b851e49
+
+pre_check() {
+	export HOME="$(mktemp -d "${wrksrc}/home.XXXXXX")"
+}
+
+do_check() {
+	cargo test --release --target "${RUST_TARGET}" --locked --workspace
+}
+
+do_install() {
+	vbin "target/${RUST_TARGET}/release/conchy-install"
+	vmkdir usr/share/conchy/build-info
+	printf 'pkg=%s\npkgname=%s\nversion=%s_%s\ncommit=%s\ndate=%s\n' \
+		"${pkgname}" "${pkgname}" "${version}" "${revision}" "${_commit}" "${version%%.*}" \
+		> "${DESTDIR}/usr/share/conchy/build-info/${pkgname}"
+}

@@ -1,0 +1,26 @@
+# Template file for 'conchy-dev'
+pkgname=conchy-dev
+_commit=3c01ce6781a31489162fcf9f75b4e082abe056e7
+version=20261208.1+g3c01ce6
+revision=1
+build_style=cargo
+hostmakedepends="pkg-config"
+depends="git xbps"
+short_desc="Developer local-override workflow CLI for Conchy OS (3c01ce67)"
+maintainer="Conchy OS Team <team@conchy-os.org>"
+license="GPL-3.0-or-later"
+homepage="https://github.com/conchy-os/conchy-dev"
+distfiles="${homepage}/archive/${_commit}.tar.gz>conchy-dev-${_commit}.tar.gz"
+checksum=5e7076475583a0720f79350da63516ed1b757a0cc463cc66a0179dec3b6b6cc0
+
+pre_check() {
+	export HOME="$(mktemp -d "${wrksrc}/home.XXXXXX")"
+}
+
+do_install() {
+	vbin "target/${RUST_TARGET}/release/conchy-dev"
+	vmkdir usr/share/conchy/build-info
+	printf 'pkg=%s\npkgname=%s\nversion=%s_%s\ncommit=%s\ndate=%s\n' \
+		"${pkgname}" "${pkgname}" "${version}" "${revision}" "${_commit}" "${version%%.*}" \
+		> "${DESTDIR}/usr/share/conchy/build-info/${pkgname}"
+}

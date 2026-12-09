@@ -1,0 +1,27 @@
+# Template file for 'conchy-system'
+pkgname=conchy-system
+_commit=668f63eb1ba3bdb20092d1644fcade8a21b9f18c
+version=20261208.1+g668f63e
+revision=1
+build_style=cargo
+hostmakedepends="pkg-config"
+depends="runit shadow"
+short_desc="Declarative system state and migration runner for Conchy OS (668f63eb)"
+maintainer="Conchy OS Team <team@conchy-os.org>"
+license="GPL-3.0-or-later"
+homepage="https://github.com/conchy-os/conchy-system"
+distfiles="${homepage}/archive/${_commit}.tar.gz>conchy-system-${_commit}.tar.gz"
+checksum=c1f13269712f80ed91640681b0669b295dc8be1f8f9c48eab16bbc1dbb934143
+
+pre_check() {
+	export HOME="$(mktemp -d "${wrksrc}/home.XXXXXX")"
+}
+
+do_install() {
+	vbin "target/${RUST_TARGET}/release/conchy-system"
+	vinstall resources/10-conchy-base.kdl 644 usr/share/conchy/system
+	vmkdir usr/share/conchy/build-info
+	printf 'pkg=%s\npkgname=%s\nversion=%s_%s\ncommit=%s\ndate=%s\n' \
+		"${pkgname}" "${pkgname}" "${version}" "${revision}" "${_commit}" "${version%%.*}" \
+		> "${DESTDIR}/usr/share/conchy/build-info/${pkgname}"
+}

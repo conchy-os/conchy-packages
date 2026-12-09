@@ -76,6 +76,11 @@ jobs:
               cd /hostrepo
               for pkg in \
                 conchy-config \
+                conchy-system \
+                conchy-snap-boot \
+                conchy-pkg \
+                conchy-dev \
+                conchy-install \
                 conchy-doctor \
                 conchy-lock \
                 conchy-greet \

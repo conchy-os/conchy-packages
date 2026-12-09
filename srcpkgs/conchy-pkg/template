@@ -1,0 +1,28 @@
+# Template file for 'conchy-pkg'
+pkgname=conchy-pkg
+_commit=f3112d663674ee286ec73a11deb1dc62d817c2a9
+version=20261208.1+gf3112d6
+revision=1
+build_style=cargo
+hostmakedepends="pkg-config"
+depends="polkit xbps snapper conchy-snap-boot conchy-system"
+short_desc="Unified update orchestrator and polkit helper for Conchy OS (f3112d66)"
+maintainer="Conchy OS Team <team@conchy-os.org>"
+license="GPL-3.0-or-later"
+homepage="https://github.com/conchy-os/conchy-pkg"
+distfiles="${homepage}/archive/${_commit}.tar.gz>conchy-pkg-${_commit}.tar.gz"
+checksum=45ec4a998886956fb234490c216f4d3d5cc414d85c898eb7e11a246dd1b0bcd0
+
+pre_check() {
+	export HOME="$(mktemp -d "${wrksrc}/home.XXXXXX")"
+}
+
+do_install() {
+	vbin "target/${RUST_TARGET}/release/conchy-pkg-helper"
+	vbin "target/${RUST_TARGET}/release/conchy-update"
+	vinstall resources/org.conchy.pkg.policy 644 usr/share/polkit-1/actions
+	vmkdir usr/share/conchy/build-info
+	printf 'pkg=%s\npkgname=%s\nversion=%s_%s\ncommit=%s\ndate=%s\n' \
+		"${pkgname}" "${pkgname}" "${version}" "${revision}" "${_commit}" "${version%%.*}" \
+		> "${DESTDIR}/usr/share/conchy/build-info/${pkgname}"
+}

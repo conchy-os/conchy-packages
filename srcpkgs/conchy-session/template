@@ -1,22 +1,22 @@
 # Template file for 'conchy-session'
 pkgname=conchy-session
-_commit=37fca5e94643225f9b0b7334e57893c576a53504
-_config_commit=9b335f05d6cbecd597a3f51aa899822cb74658ff
-version=20261207.2+g37fca5e
+_commit=02869d3fc6306a976c91e224400a81f50799be28
+_config_commit=3e3246d179619bf2d937d4c939435edfdc5c28ea
+version=20261208.1+g02869d3
 revision=1
 build_style=cargo
 create_wrksrc=yes
 build_wrksrc="conchy-session"
 hostmakedepends="pkg-config"
 depends="conchy-wm conchy-shell conchy-config conchy-idle conchy-lock dbus pipewire wireplumber elogind seatd"
-short_desc="Wayland user session orchestrator for Conchy OS (37fca5e9)"
+short_desc="Wayland user session orchestrator for Conchy OS (02869d3f)"
 maintainer="Conchy OS Team <team@conchy-os.org>"
 license="GPL-3.0-or-later"
 homepage="https://github.com/conchy-os/conchy-session"
 distfiles="https://github.com/conchy-os/conchy-session/archive/${_commit}.tar.gz>conchy-session-${_commit}.tar.gz
  https://github.com/conchy-os/conchy-config/archive/${_config_commit}.tar.gz>conchy-config-${_config_commit}.tar.gz"
-checksum="98762507a3a47a5445a540187c9c11d6a7af71abbdf053851d5bb740eb367814
- 382cf65caff055face2d53d077c07c7f7fb221f628fec2fabbaca9814ab86085"
+checksum="0a3ffd78988c87f6e69ad879c8795fedb9b7071a12483723bfe55014226ec26b
+ 3792afc2fe1627523c548edd0a41403111a40ee30bbb78a7a85d4d0612d51ffc"
 
 post_extract() {
 	mv "conchy-session-${_commit}" conchy-session

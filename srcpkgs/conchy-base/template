@@ -1,8 +1,8 @@
 # Template file for 'conchy-base'
 pkgname=conchy-base
-version=20261207.1
+version=20261209.1
 revision=1
-depends="conchy-config conchy-session conchy-idle conchy-wm conchy-doctor
+depends="base-container conchy-system conchy-config conchy-session conchy-idle conchy-wm conchy-doctor
  conchy-lock conchy-greet conchy-vpnx mihomo dbus elogind polkit seatd
  greetd NetworkManager chrony vulkan-loader mesa-dri mesa-vulkan-lavapipe
  pipewire wireplumber wireplumber-elogind alsa-pipewire eudev"
