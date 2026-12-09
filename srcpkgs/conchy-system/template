@@ -20,6 +20,8 @@ pre_check() {
 do_install() {
 	vbin "target/${RUST_TARGET}/release/conchy-system"
 	vinstall resources/10-conchy-base.kdl 644 usr/share/conchy/system
+	vinstall resources/dracut/90conchy-tpm2/module-setup.sh 755 usr/lib/dracut/modules.d/90conchy-tpm2
+	vinstall resources/dracut/90conchy-tpm2/conchy-tpm2-unlock.sh 755 usr/lib/dracut/modules.d/90conchy-tpm2
 	vmkdir usr/share/conchy/build-info
 	printf 'pkg=%s\npkgname=%s\nversion=%s_%s\ncommit=%s\ndate=%s\n' \
 		"${pkgname}" "${pkgname}" "${version}" "${revision}" "${_commit}" "${version%%.*}" \

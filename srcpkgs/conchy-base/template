@@ -5,7 +5,7 @@ revision=1
 depends="base-container conchy-system conchy-config conchy-session conchy-idle conchy-wm conchy-doctor
  conchy-lock conchy-greet conchy-vpnx mihomo dbus elogind polkit seatd
  greetd NetworkManager chrony vulkan-loader mesa-dri mesa-vulkan-lavapipe
- pipewire wireplumber wireplumber-elogind alsa-pipewire eudev"
+ pipewire wireplumber wireplumber-elogind alsa-pipewire eudev tpm2-tools sbctl"
 conf_files="/etc/xbps.d/10-conchy.conf"
 short_desc="Core session stack and repository configuration for Conchy OS"
 maintainer="Conchy OS Team <team@conchy-os.org>"
