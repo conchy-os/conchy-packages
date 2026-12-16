@@ -1,7 +1,7 @@
 # Template file for 'conchy-shot'
 pkgname=conchy-shot
-_commit=9b0675b435bebde74c1202faefaf337f829b1f2a
-version=20261216.2+g9b0675b
+_commit=6230cc35b7f3fdad4fd3e68b6f5e2e410ce6b591
+version=20261216.3+g6230cc3
 revision=1
 build_style=cargo
 hostmakedepends="pkg-config"
@@ -15,7 +15,7 @@ maintainer="Conchy OS Team <team@conchy-os.org>"
 license="GPL-3.0-or-later AND MIT"
 homepage="https://github.com/conchy-os/conchy-shot"
 distfiles="${homepage}/archive/${_commit}.tar.gz>conchy-shot-${_commit}.tar.gz"
-checksum=a33775a63493e343d496a3111f7197c167695251c13e6b646e4e16fdec8979ea
+checksum=921d0916af164978995b6b880f10c1d99739a28334b18a6db53868c6a5fa6629
 
 pre_check() {
 	export XDG_CONFIG_HOME="$(mktemp -d "${wrksrc}/xdg-config.XXXXXX")"
