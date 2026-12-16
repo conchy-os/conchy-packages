@@ -22,6 +22,7 @@ distfiles="https://gitlab.freedesktop.org/libfprint/libfprint/-/archive/v${versi
 checksum=6f51d9b154c1874b22fff50c288a86584a59dd23b0f6b0a9aa4cdaffb3847ab1
 
 post_install() {
+	vinstall "${FILESDIR}/60-libfprint-goodix-27c6-6890.rules" 644 usr/lib/udev/rules.d
 	vmkdir usr/share/conchy/build-info
 	printf 'pkg=%s\npkgname=%s\nversion=%s_%s\ncommit=%s\ndate=%s\n' \
 		"${pkgname}" "${pkgname}" "${version}" "${revision}" "conchy-packages" "20261216" \

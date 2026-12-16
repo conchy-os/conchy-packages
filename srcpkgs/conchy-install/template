@@ -1,7 +1,7 @@
 # Template file for 'conchy-install'
 pkgname=conchy-install
-_commit=a0911c2a3dbebfcde73ba054145fcda8fcf1edbd
-version=20261216.1+ga0911c2
+_commit=8cf2183ca323f7441eae93ae87f62f64537afb58
+version=20261216.2+g8cf2183
 revision=1
 build_style=cargo
 make_build_args="-p conchy-install"
@@ -12,7 +12,7 @@ maintainer="Conchy OS Team <team@conchy-os.org>"
 license="GPL-3.0-or-later"
 homepage="https://github.com/conchy-os/conchy-install"
 distfiles="${homepage}/archive/${_commit}.tar.gz>conchy-install-${_commit}.tar.gz"
-checksum=4fdbb6b959d301042bfc0ce1a84afa9e39b2d10f52f2f3842a19c7caffdf2dcb
+checksum=85091dc003a5fa37d05ac695beda3676c9c894c3939f9275d1beba7670065215
 
 pre_check() {
 	export HOME="$(mktemp -d "${wrksrc}/home.XXXXXX")"

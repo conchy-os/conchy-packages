@@ -1,8 +1,8 @@
 # Template file for 'conchy-wm'
 pkgname=conchy-wm
-_commit=1e1ebccd730e5b4768be02163426735f1ad4c77c
+_commit=d29d0fac8209f329bbb3f4f498260f50a11559ba
 _smithay_commit=8faed9c652ebffeabdb2eace6f64fc06d190caf7
-version=20261208.1+g1e1ebcc
+version=20261216.2+gd29d0fa
 revision=1
 build_style=cargo
 build_helper="qemu"
@@ -22,7 +22,7 @@ license="GPL-3.0-or-later"
 homepage="https://github.com/conchy-os/conchy-wm"
 distfiles="https://github.com/conchy-os/conchy-wm/archive/${_commit}.tar.gz>conchy-wm-${_commit}.tar.gz
  https://github.com/conchy-os/smithay/archive/${_smithay_commit}.tar.gz>smithay-${_smithay_commit}.tar.gz"
-checksum="fa1f72bc1b62c8fc6549090a13b46fe16461f2c696d886f43afa5371a3847f45
+checksum="cdbc2d75250a19db8b76ab5c52bc0915976f776101a567067723ad7b6fe39b45
  66e6e4fb9f6dc72372cdf0eaa296baa6cc4730606083deaaaeca8663e9e7d46a"
 
 post_extract() {

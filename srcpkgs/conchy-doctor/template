@@ -1,7 +1,7 @@
 # Template file for 'conchy-doctor'
 pkgname=conchy-doctor
-_commit=f11aa0b3e7e74109e4e73ecceac7466b86514c22
-version=20261208.1+gf11aa0b
+_commit=7a20ea582889e1930a195279018443a36c4292fd
+version=20261216.2+g7a20ea5
 revision=1
 build_style=cargo
 hostmakedepends="pkg-config"
@@ -11,7 +11,7 @@ maintainer="Conchy OS Team <team@conchy-os.org>"
 license="GPL-3.0-or-later"
 homepage="https://github.com/conchy-os/conchy-doctor"
 distfiles="${homepage}/archive/${_commit}.tar.gz>conchy-doctor-${_commit}.tar.gz"
-checksum=5383364d481e1fb6ff01f9618fe9db989a9338ec76ff9992377b712c68cddd2a
+checksum=53ea0e74a3af6526db285b07a8c9b0a61f47dba64380e9b3f80fff74a2017a82
 
 pre_check() {
 	export XDG_CONFIG_HOME="$(mktemp -d "${wrksrc}/xdg-config.XXXXXX")"

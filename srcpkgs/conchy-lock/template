@@ -1,7 +1,7 @@
 # Template file for 'conchy-lock'
 pkgname=conchy-lock
-_commit=f52ff8edf33da705813e4a610a3d88446aa28bdf
-version=20261207.1+gf52ff8e
+_commit=0ef938597ee58842b58ae42b4c4a3452839a048f
+version=20261216.2+g0ef9385
 revision=1
 build_style=cargo
 make_build_args="-p conchy-lock"
@@ -9,13 +9,13 @@ hostmakedepends="pkg-config clang clang21-devel"
 makedepends="pam-devel wayland-devel libxkbcommon-devel"
 depends="pam dejavu-fonts-ttf"
 checkdepends="dejavu-fonts-ttf"
-conf_files="/etc/pam.d/conchy-lock"
+conf_files="/etc/pam.d/conchy-lock /etc/pam.d/conchy-lock-fprint"
 short_desc="Wayland ext-session-lock screen locker for Conchy OS (f52ff8ed)"
 maintainer="Conchy OS Team <team@conchy-os.org>"
 license="GPL-3.0-or-later"
 homepage="https://github.com/conchy-os/conchy-lock"
 distfiles="${homepage}/archive/${_commit}.tar.gz>conchy-lock-${_commit}.tar.gz"
-checksum=88822ebd87810342fb6cab3d6eedfaa17f2527df58b32cc6b5441484437d3d37
+checksum=7af1ff256a1cf8473780e2eaa1d67181c6ea0bfba20171290ff9e5b2d31a6381
 
 pre_build() {
 	export LIBCLANG_PATH="$(dirname "$(find /usr/lib/llvm -name 'libclang.so' | head -n1)")"
@@ -34,6 +34,7 @@ do_check() {
 do_install() {
 	vbin "target/${RUST_TARGET}/release/conchy-lock"
 	vinstall packaging/pam.d/conchy-lock 644 etc/pam.d
+	vinstall packaging/pam.d/conchy-lock-fprint 644 etc/pam.d
 	vinstall config/lock.kdl 644 usr/share/conchy/defaults lock.kdl
 	vsconf config/lock.kdl
 	vmkdir usr/share/conchy/build-info

@@ -1,11 +1,11 @@
 # Template file for 'conchy-shell'
 pkgname=conchy-shell
-_commit=1cc3ce26437bd6aad1eee81f6040a4f642745c53
-_wm_commit=1e1ebccd730e5b4768be02163426735f1ad4c77c
+_commit=46c38f94e5dc61cff01c09b1169c1f3b2859e972
+_wm_commit=d29d0fac8209f329bbb3f4f498260f50a11559ba
 _config_commit=3e3246d179619bf2d937d4c939435edfdc5c28ea
 _vpnx_commit=f605e86f70a696f87f2deb8137a6f74572e3284d
 _portal_commit=9fd881b0f71f1c3a6148c2a49b7bc9168385b96a
-version=20261208.1+g1cc3ce2
+version=20261216.2+g46c38f9
 revision=1
 build_style=cargo
 create_wrksrc=yes
@@ -29,8 +29,8 @@ distfiles="https://github.com/conchy-os/conchy-shell/archive/${_commit}.tar.gz>c
  https://github.com/conchy-os/conchy-config/archive/${_config_commit}.tar.gz>conchy-config-${_config_commit}.tar.gz
  https://github.com/conchy-os/conchy-vpnx/archive/${_vpnx_commit}.tar.gz>conchy-vpnx-${_vpnx_commit}.tar.gz
  https://github.com/conchy-os/conchy-portal/archive/${_portal_commit}.tar.gz>conchy-portal-${_portal_commit}.tar.gz"
-checksum="44349bd6d7be95f9af9974f5e5427ee9d855287e1d9fbb8f61a16a6fd8d46c6a
- fa1f72bc1b62c8fc6549090a13b46fe16461f2c696d886f43afa5371a3847f45
+checksum="76805d565c614a55d6388a7fd0ad5b38797044c801bb61c702145d9ee07d7be3
+ cdbc2d75250a19db8b76ab5c52bc0915976f776101a567067723ad7b6fe39b45
  3792afc2fe1627523c548edd0a41403111a40ee30bbb78a7a85d4d0612d51ffc
  8d8ec641b66e5eb9ea54730c5686698183fdaa62b85f07a50f3a41eea1cc21f1
  e69faa79380915940ed5908869adcd94efb905916c67dacbe0eabab57abd335e"

@@ -1,9 +1,9 @@
 # Template file for 'conchy-files'
 pkgname=conchy-files
-_commit=b6000967e00fb3be3f30edad9fed693791aa0596
-_config_commit=9b335f05d6cbecd597a3f51aa899822cb74658ff
+_commit=43f37e32e9332921a831b3a628f60e03357d6860
+_config_commit=3e3246d179619bf2d937d4c939435edfdc5c28ea
 _portal_commit=9fd881b0f71f1c3a6148c2a49b7bc9168385b96a
-version=20261207.1+gb600096
+version=20261216.2+g43f37e3
 revision=1
 build_style=cargo
 create_wrksrc=yes
@@ -23,8 +23,8 @@ homepage="https://github.com/conchy-os/conchy-files"
 distfiles="https://github.com/conchy-os/conchy-files/archive/${_commit}.tar.gz>conchy-files-${_commit}.tar.gz
  https://github.com/conchy-os/conchy-config/archive/${_config_commit}.tar.gz>conchy-config-${_config_commit}.tar.gz
  https://github.com/conchy-os/conchy-portal/archive/${_portal_commit}.tar.gz>conchy-portal-${_portal_commit}.tar.gz"
-checksum="294a71fd6cef5df322860da736da8e177c99e3e7dd8d19edf3285ebaf0be549f
- 382cf65caff055face2d53d077c07c7f7fb221f628fec2fabbaca9814ab86085
+checksum="51303b04d63c2ecf09c54a5c53e5b13f01b1c7c994a36f33a2043232b3b0a1b8
+ 3792afc2fe1627523c548edd0a41403111a40ee30bbb78a7a85d4d0612d51ffc
  e69faa79380915940ed5908869adcd94efb905916c67dacbe0eabab57abd335e"
 
 post_extract() {
