@@ -1,7 +1,7 @@
 # Template file for 'conchy-skill'
 pkgname=conchy-skill
-_commit=main
-version=20261209.1
+_commit=abd63565445425a35c00dccf5917e6b5861cb4c9
+version=20261216.2+gabd6356
 revision=1
 build_style=cargo
 wrksrc="conchy-skill-${_commit}"
@@ -12,8 +12,7 @@ maintainer="Conchy OS Team <team@conchy-os.org>"
 license="GPL-3.0-or-later"
 homepage="https://github.com/conchy-os/conchy-skill"
 distfiles="${homepage}/archive/${_commit}.tar.gz>conchy-skill-${version}.tar.gz"
-# Pin _commit and sha256 checksum once upstream main commit is published
-checksum=0000000000000000000000000000000000000000000000000000000000000000
+checksum=e2eaa5e95ecf96f33b6cc0695ac79d643d85f4cc04426ca1342e309fd239524a
 
 pre_check() {
 	export HOME="$(mktemp -d "${wrksrc}/home.XXXXXX")"
