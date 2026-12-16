@@ -1,0 +1,13 @@
+// Declarative desktop environment state for Conchy OS (`conchy-de`).
+// Owned by `conchy-de` so removing Conchy DE cleanly removes greetd/greeter
+// configuration without touching Void Linux base plumbing (`10-conchy-base.kdl`).
+
+service "greetd" enabled=true
+
+user-groups "_greeter" add="video,input,_seatd"
+
+greetd {
+    vt 7
+    default-command "conchy-wm --greeter -- conchy-greet"
+    default-user "_greeter"
+}

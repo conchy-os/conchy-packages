@@ -1,0 +1,11 @@
+case "${ACTION}" in
+post)
+	if id _greeter >/dev/null 2>&1; then
+		usermod -aG video,input,_seatd _greeter 2>/dev/null || :
+	fi
+	if [ -x usr/bin/conchy-system ]; then
+		usr/bin/conchy-system --root . apply >/dev/null 2>&1 || :
+		usr/bin/conchy-system --root . migrate >/dev/null 2>&1 || :
+	fi
+	;;
+esac

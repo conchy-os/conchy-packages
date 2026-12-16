@@ -1,0 +1,29 @@
+# Template file for 'libfprint-goodix-27c6'
+pkgname=libfprint-goodix-27c6
+version=1.94.9
+revision=1
+wrksrc="libfprint-v${version}"
+build_style=meson
+build_helper="gir qemu"
+build_options="gir"
+build_options_default="gir"
+configure_args="-Dudev_rules=disabled -Dgtk-examples=false -Ddoc=false"
+hostmakedepends="pkg-config glib-devel $(vopt_if gir gobject-introspection)"
+makedepends="libusb-devel nss-devel glib-devel gdk-pixbuf-devel pixman-devel
+ libgusb-devel libglib-devel openssl-devel"
+depends="libfprint-udev-rules>=${version}_1"
+provides="libfprint-${version}_${revision}"
+replaces="libfprint>=0"
+short_desc="libfprint patched with Goodix MOC 27c6:6890 support (Xiaomi Book Pro 14 2026)"
+maintainer="Conchy OS Team <team@conchy-os.org>"
+license="LGPL-2.1-or-later"
+homepage="https://gitlab.freedesktop.org/libfprint/libfprint"
+distfiles="https://gitlab.freedesktop.org/libfprint/libfprint/-/archive/v${version}/libfprint-v${version}.tar.bz2"
+checksum=6f51d9b154c1874b22fff50c288a86584a59dd23b0f6b0a9aa4cdaffb3847ab1
+
+post_install() {
+	vmkdir usr/share/conchy/build-info
+	printf 'pkg=%s\npkgname=%s\nversion=%s_%s\ncommit=%s\ndate=%s\n' \
+		"${pkgname}" "${pkgname}" "${version}" "${revision}" "conchy-packages" "20261216" \
+		> "${DESTDIR}/usr/share/conchy/build-info/${pkgname}"
+}

@@ -1,8 +1,8 @@
 # Template file for 'conchy-session'
 pkgname=conchy-session
-_commit=02869d3fc6306a976c91e224400a81f50799be28
+_commit=3922e3dad5498c1018d4474b17bad90158b477fc
 _config_commit=3e3246d179619bf2d937d4c939435edfdc5c28ea
-version=20261208.1+g02869d3
+version=20261216.1+g3922e3d
 revision=1
 build_style=cargo
 create_wrksrc=yes
@@ -15,7 +15,7 @@ license="GPL-3.0-or-later"
 homepage="https://github.com/conchy-os/conchy-session"
 distfiles="https://github.com/conchy-os/conchy-session/archive/${_commit}.tar.gz>conchy-session-${_commit}.tar.gz
  https://github.com/conchy-os/conchy-config/archive/${_config_commit}.tar.gz>conchy-config-${_config_commit}.tar.gz"
-checksum="0a3ffd78988c87f6e69ad879c8795fedb9b7071a12483723bfe55014226ec26b
+checksum="d0cb877b05f39052622b2f69ef22044770908be6a947ed59e4fbb62ac29137ef
  3792afc2fe1627523c548edd0a41403111a40ee30bbb78a7a85d4d0612d51ffc"
 
 post_extract() {

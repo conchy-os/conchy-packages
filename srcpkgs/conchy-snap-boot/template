@@ -1,7 +1,7 @@
 # Template file for 'conchy-snap-boot'
 pkgname=conchy-snap-boot
-_commit=aa5e3a2c1ea1284ca4f43ef46a149a30b18bf935
-version=20261208.1+gaa5e3a2
+_commit=78003880604897aa25a1bee20d1e8c7e01ed00d9
+version=20261216.1+g7800388
 revision=1
 build_style=cargo
 build_helper="qemu"
@@ -12,7 +12,7 @@ maintainer="Conchy OS Team <team@conchy-os.org>"
 license="GPL-3.0-or-later"
 homepage="https://github.com/conchy-os/conchy-snap-boot"
 distfiles="${homepage}/archive/${_commit}.tar.gz>conchy-snap-boot-${_commit}.tar.gz"
-checksum=a15863edb1ae9d98f00f37d96243bf4523eea57c88cdff270fb26a7080fa73b4
+checksum=a1903b88ab91e69944d825407bd5495f6f23d669b50842604ceaaee311fe2e6e
 
 pre_check() {
 	export HOME="$(mktemp -d "${wrksrc}/home.XXXXXX")"

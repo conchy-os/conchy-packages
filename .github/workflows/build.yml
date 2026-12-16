@@ -97,9 +97,11 @@ jobs:
                 conchy-shell \
                 conchy-session \
                 conchy-base \
+                conchy-de \
                 conchy-desktop \
                 conchy-gaming \
-                conchy-laptop
+                conchy-laptop \
+                libfprint-goodix-27c6
               do
                 eval "$(
                   XBPS_TARGET_MACHINE=x86_64

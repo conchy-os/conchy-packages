@@ -1,7 +1,7 @@
 # Template file for 'conchy-dev'
 pkgname=conchy-dev
-_commit=3c01ce6781a31489162fcf9f75b4e082abe056e7
-version=20261208.1+g3c01ce6
+_commit=c77bfdf9e9ddbbb473f3a2aaf67177838b2f3149
+version=20261216.1+gc77bfdf
 revision=1
 build_style=cargo
 hostmakedepends="pkg-config"
@@ -11,7 +11,7 @@ maintainer="Conchy OS Team <team@conchy-os.org>"
 license="GPL-3.0-or-later"
 homepage="https://github.com/conchy-os/conchy-dev"
 distfiles="${homepage}/archive/${_commit}.tar.gz>conchy-dev-${_commit}.tar.gz"
-checksum=5e7076475583a0720f79350da63516ed1b757a0cc463cc66a0179dec3b6b6cc0
+checksum=ff36b01210635202238fd246e58696b434e8de3d3f44427cbf2f8b0234de012b
 
 pre_check() {
 	export HOME="$(mktemp -d "${wrksrc}/home.XXXXXX")"

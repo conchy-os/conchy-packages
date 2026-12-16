@@ -1,0 +1,14 @@
+case "$ACTION" in
+post)
+	if [ -L /var/service/greetd ] && [ ! -x /usr/bin/greetd ]; then
+		rm -f /var/service/greetd
+	fi
+	if [ -f /etc/greetd/config.toml ] && grep -q 'conchy-wm --greeter' /etc/greetd/config.toml 2>/dev/null; then
+		cat <<'EOF'
+conchy-de removed: /etc/greetd/config.toml still references 'conchy-wm --greeter'.
+Update /etc/greetd/config.toml for your new greeter/WM (e.g. agreety, tuigreet, or regreet)
+or remove greetd if you prefer a different display manager.
+EOF
+	fi
+	;;
+esac

@@ -1,0 +1,19 @@
+# Template file for 'conchy-de'
+pkgname=conchy-de
+version=20261216.1
+revision=1
+depends="conchy-config greetd conchy-wm conchy-shell conchy-session conchy-greet
+ conchy-lock conchy-idle conchy-vpnx mihomo xdg-desktop-portal-conchy"
+short_desc="Conchy Wayland desktop environment stack (removable without affecting Void base)"
+maintainer="Conchy OS Team <team@conchy-os.org>"
+license="GPL-3.0-or-later"
+homepage="https://github.com/conchy-os/conchy-packages"
+
+do_install() {
+	vinstall "${FILESDIR}/20-conchy-de.kdl" 644 usr/share/conchy/system
+
+	vmkdir usr/share/conchy/build-info
+	printf 'pkg=%s\npkgname=%s\nversion=%s_%s\ncommit=%s\ndate=%s\n' \
+		"${pkgname}" "${pkgname}" "${version}" "${revision}" "conchy-packages" "${version%%.*}" \
+		> "${DESTDIR}/usr/share/conchy/build-info/${pkgname}"
+}
