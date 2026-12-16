@@ -1,7 +1,7 @@
 # Template file for 'conchy-winrun'
 pkgname=conchy-winrun
-_commit=53bacfc0009ddacd529a463b2087845476206e60
-version=20261216.2+g53bacfc
+_commit=7464e9f99200742526176f1541b67f318f6d219d
+version=20261216.3+g7464e9f
 revision=1
 build_style=cargo
 wrksrc="conchy-winrun-${_commit}"
@@ -12,7 +12,7 @@ maintainer="Conchy OS Team <team@conchy-os.org>"
 license="GPL-3.0-or-later"
 homepage="https://github.com/conchy-os/conchy-winrun"
 distfiles="${homepage}/archive/${_commit}.tar.gz>conchy-winrun-${version}.tar.gz"
-checksum=6ae6729c8fab57a10bb80ba0af46415b2f5054084c8d7ad3c9cd04f9515dbdf2
+checksum=088a919572ae80537ca3c1e2890f390ec6c5d2bba9f4d9694bf720b927288af5
 
 pre_check() {
 	export HOME="$(mktemp -d "${wrksrc}/home.XXXXXX")"

@@ -51,6 +51,7 @@ jobs:
           key: xbps-x86_64-${{ hashFiles('srcpkgs/**') }}
           restore-keys: |
             xbps-x86_64-
+          save-always: true
 
       - name: Build packages natively inside Void Linux
         env:
