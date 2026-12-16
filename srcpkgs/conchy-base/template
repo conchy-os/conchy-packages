@@ -1,10 +1,11 @@
 # Template file for 'conchy-base'
 pkgname=conchy-base
-version=20261216.1
+version=20261216.2
 revision=1
 depends="base-system dbus elogind polkit seatd NetworkManager chrony
  pipewire wireplumber wireplumber-elogind alsa-pipewire
  vulkan-loader mesa-dri mesa-vulkan-lavapipe sof-firmware
+ cryptsetup e2fsprogs dosfstools efibootmgr btrfs-progs limine snapper snooze dracut
  tpm2-tools sbctl
  conchy-system conchy-snap-boot conchy-pkg conchy-doctor"
 conf_files="/etc/xbps.d/10-conchy.conf"

@@ -1,8 +1,8 @@
 # Template file for 'conchy-gaming'
 pkgname=conchy-gaming
-version=20261216.1
+version=20261216.2
 revision=1
-depends="conchy-desktop
+depends="conchy-base
  void-repo-nonfree void-repo-multilib void-repo-multilib-nonfree
  steam
  libgcc-32bit libstdc++-32bit libdrm-32bit libglvnd-32bit

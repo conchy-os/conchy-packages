@@ -1,8 +1,8 @@
 # Template file for 'conchy-laptop'
 pkgname=conchy-laptop
-version=20261209.1
+version=20261216.2
 revision=1
-depends="conchy-desktop
+depends="conchy-base
  power-profiles-daemon upower fprintd libfprint brightnessctl"
 short_desc="Laptop metapackage for Conchy OS (power profiles, battery, fingerprint, backlight)"
 maintainer="Conchy OS Team <team@conchy-os.org>"
