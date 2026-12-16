@@ -41,7 +41,7 @@ jobs:
           cp -a srcpkgs/* void-packages/srcpkgs/
 
       - name: Restore XBPS and Cargo caches
-        uses: actions/cache@v4
+        uses: actions/cache/restore@v4
         with:
           path: |
             hostdir/binpkgs
@@ -51,7 +51,6 @@ jobs:
           key: xbps-x86_64-${{ hashFiles('srcpkgs/**') }}
           restore-keys: |
             xbps-x86_64-
-          save-always: true
 
       - name: Build packages natively inside Void Linux
         env:
@@ -117,6 +116,18 @@ jobs:
                 fi
               done
             '
+
+      - name: Save XBPS and Cargo caches
+        if: always()
+        uses: actions/cache/save@v4
+        continue-on-error: true
+        with:
+          path: |
+            hostdir/binpkgs
+            hostdir/sources
+            hostdir/cargo
+            hostdir/repocache-x86_64
+          key: xbps-x86_64-${{ hashFiles('srcpkgs/**') }}-${{ github.run_id }}
 
       - name: Assemble and sign x86_64 repository
         env:
