@@ -1,17 +1,17 @@
 # Template file for 'conchy-vpnx'
 pkgname=conchy-vpnx
-_commit=f605e86f70a696f87f2deb8137a6f74572e3284d
-version=20261207.1+gf605e86
+_commit=2bd39bb93f55cf197e73e477cc587269955eef33
+version=20261217.1+g2bd39bb
 revision=1
 build_style=cargo
 hostmakedepends="pkg-config make"
-depends="mihomo dbus libcap-progs polkit"
-short_desc="Mihomo-based VPN client and D-Bus daemon for Conchy OS (f605e86f)"
+depends="bash mihomo zapret2 dbus libcap-progs polkit dconf gsettings-desktop-schemas nftables"
+short_desc="Mihomo-based VPN client and D-Bus daemon for Conchy OS (2bd39bb9)"
 maintainer="Conchy OS Team <team@conchy-os.org>"
 license="GPL-3.0-or-later"
 homepage="https://github.com/conchy-os/conchy-vpnx"
 distfiles="${homepage}/archive/${_commit}.tar.gz>conchy-vpnx-${_commit}.tar.gz"
-checksum=8d8ec641b66e5eb9ea54730c5686698183fdaa62b85f07a50f3a41eea1cc21f1
+checksum=0fd8c3859dcda156fc4fc790d26e066fec6acc14d272576ce1930fbe7bff195a
 
 pre_check() {
 	export XDG_CONFIG_HOME="$(mktemp -d "${wrksrc}/xdg-config.XXXXXX")"
@@ -23,6 +23,8 @@ pre_check() {
 do_install() {
 	make DESTDIR="${DESTDIR}" PREFIX=/usr \
 		BINDIR="target/${RUST_TARGET}/release" install
+	vinstall packaging/conchy-vpnx-dpi 755 usr/bin
+	vinstall packaging/org.conchy.vpnx.policy 644 usr/share/polkit-1/actions
 	rm -rf "${DESTDIR}/usr/lib/systemd"
 	vmkdir usr/share/conchy/build-info
 	printf 'pkg=%s\npkgname=%s\nversion=%s_%s\ncommit=%s\ndate=%s\n' \

@@ -1,0 +1,29 @@
+# Template file for 'zapret2'
+pkgname=zapret2
+version=1.0.9
+revision=1
+hostmakedepends="pkg-config"
+makedepends="LuaJIT-devel libnetfilter_queue-devel libnfnetlink-devel libmnl-devel zlib-devel libcap-devel"
+depends="nftables"
+short_desc="DPI bypass multi-tool with Lua-scriptable nfqws2"
+maintainer="Conchy OS Team <team@conchy-os.org>"
+license="MIT"
+homepage="https://github.com/bol-van/zapret2"
+distfiles="${homepage}/archive/refs/tags/v${version}.tar.gz"
+checksum=bcd7788845f26566a011f8b900bf5d4344229ceb07e15381342868df278c366f
+
+do_build() {
+	make -C nfq2 CC="${CC}" STRIPP= LUA_JIT=1
+}
+
+do_install() {
+	vbin nfq2/nfqws2
+	vmkdir usr/share/zapret2/lua
+	vcopy lua/*.lua usr/share/zapret2/lua
+	vmkdir usr/share/zapret2/files/fake
+	vcopy files/fake/*.bin usr/share/zapret2/files/fake
+	vinstall blockcheck2.sh 755 usr/share/zapret2
+	vmkdir usr/share/zapret2/blockcheck2.d
+	vcopy blockcheck2.d/* usr/share/zapret2/blockcheck2.d
+	vlicense docs/LICENSE.txt
+}

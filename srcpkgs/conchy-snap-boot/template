@@ -1,18 +1,18 @@
 # Template file for 'conchy-snap-boot'
 pkgname=conchy-snap-boot
-_commit=78003880604897aa25a1bee20d1e8c7e01ed00d9
-version=20261216.1+g7800388
+_commit=2c9c13b5255a8fc3b443f13766b800d896f4f2a1
+version=20261217.1+g2c9c13b
 revision=1
 build_style=cargo
 build_helper="qemu"
 hostmakedepends="pkg-config"
 depends="limine snapper snooze btrfs-progs util-linux"
-short_desc="Limine Btrfs snapshot boot generator and detector for Conchy OS (aa5e3a2c)"
+short_desc="Limine Btrfs snapshot boot generator and detector for Conchy OS (2c9c13b5)"
 maintainer="Conchy OS Team <team@conchy-os.org>"
 license="GPL-3.0-or-later"
 homepage="https://github.com/conchy-os/conchy-snap-boot"
 distfiles="${homepage}/archive/${_commit}.tar.gz>conchy-snap-boot-${_commit}.tar.gz"
-checksum=a1903b88ab91e69944d825407bd5495f6f23d669b50842604ceaaee311fe2e6e
+checksum=34343b5378e7f4f2c6fac78ac983f5c6921342e5da7d0cc1d7b9020fc1142743
 
 pre_check() {
 	export HOME="$(mktemp -d "${wrksrc}/home.XXXXXX")"

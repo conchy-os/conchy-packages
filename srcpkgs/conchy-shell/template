@@ -1,11 +1,11 @@
 # Template file for 'conchy-shell'
 pkgname=conchy-shell
-_commit=46c38f94e5dc61cff01c09b1169c1f3b2859e972
+_commit=37441ee16222af1d779352b090a736bac15db8dd
 _wm_commit=d29d0fac8209f329bbb3f4f498260f50a11559ba
 _config_commit=3e3246d179619bf2d937d4c939435edfdc5c28ea
-_vpnx_commit=f605e86f70a696f87f2deb8137a6f74572e3284d
+_vpnx_commit=2bd39bb93f55cf197e73e477cc587269955eef33
 _portal_commit=9fd881b0f71f1c3a6148c2a49b7bc9168385b96a
-version=20261216.2+g46c38f9
+version=20261217.1+g37441ee
 revision=1
 build_style=cargo
 create_wrksrc=yes
@@ -20,7 +20,7 @@ makedepends="pipewire-devel pulseaudio-devel eudev-libudev-devel wayland-devel
 depends="vulkan-loader mesa mesa-vulkan-lavapipe libxkbcommon-x11 pipewire wireplumber
  polkit elogind dbus wl-clipboard dejavu-fonts-ttf conchy-lock conchy-config"
 checkdepends="dejavu-fonts-ttf"
-short_desc="GPUI Wayland desktop shell and control center (1cc3ce26)"
+short_desc="GPUI Wayland desktop shell and control center (37441ee1)"
 maintainer="Conchy OS Team <team@conchy-os.org>"
 license="GPL-3.0-or-later AND ISC AND MIT"
 homepage="https://github.com/conchy-os/conchy-shell"
@@ -29,10 +29,10 @@ distfiles="https://github.com/conchy-os/conchy-shell/archive/${_commit}.tar.gz>c
  https://github.com/conchy-os/conchy-config/archive/${_config_commit}.tar.gz>conchy-config-${_config_commit}.tar.gz
  https://github.com/conchy-os/conchy-vpnx/archive/${_vpnx_commit}.tar.gz>conchy-vpnx-${_vpnx_commit}.tar.gz
  https://github.com/conchy-os/conchy-portal/archive/${_portal_commit}.tar.gz>conchy-portal-${_portal_commit}.tar.gz"
-checksum="76805d565c614a55d6388a7fd0ad5b38797044c801bb61c702145d9ee07d7be3
+checksum="420da4448fdd5a32f504ac006d370f2f70a3786a5b36f47f83ebd9f7a5ae136b
  cdbc2d75250a19db8b76ab5c52bc0915976f776101a567067723ad7b6fe39b45
  3792afc2fe1627523c548edd0a41403111a40ee30bbb78a7a85d4d0612d51ffc
- 8d8ec641b66e5eb9ea54730c5686698183fdaa62b85f07a50f3a41eea1cc21f1
+ 0fd8c3859dcda156fc4fc790d26e066fec6acc14d272576ce1930fbe7bff195a
  e69faa79380915940ed5908869adcd94efb905916c67dacbe0eabab57abd335e"
 
 post_extract() {
