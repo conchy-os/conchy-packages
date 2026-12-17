@@ -1,11 +1,11 @@
 # Template file for 'conchy-shell'
 pkgname=conchy-shell
-_commit=37441ee16222af1d779352b090a736bac15db8dd
+_commit=e1905636c43b909bb6105e06d1af82b217c38e21
 _wm_commit=d29d0fac8209f329bbb3f4f498260f50a11559ba
 _config_commit=3e3246d179619bf2d937d4c939435edfdc5c28ea
 _vpnx_commit=2bd39bb93f55cf197e73e477cc587269955eef33
 _portal_commit=9fd881b0f71f1c3a6148c2a49b7bc9168385b96a
-version=20261217.1+g37441ee
+version=20261217.2+ge190563
 revision=1
 build_style=cargo
 create_wrksrc=yes
@@ -20,7 +20,7 @@ makedepends="pipewire-devel pulseaudio-devel eudev-libudev-devel wayland-devel
 depends="vulkan-loader mesa mesa-vulkan-lavapipe libxkbcommon-x11 pipewire wireplumber
  polkit elogind dbus wl-clipboard dejavu-fonts-ttf conchy-lock conchy-config"
 checkdepends="dejavu-fonts-ttf"
-short_desc="GPUI Wayland desktop shell and control center (37441ee1)"
+short_desc="GPUI Wayland desktop shell and control center (e1905636)"
 maintainer="Conchy OS Team <team@conchy-os.org>"
 license="GPL-3.0-or-later AND ISC AND MIT"
 homepage="https://github.com/conchy-os/conchy-shell"
@@ -29,7 +29,7 @@ distfiles="https://github.com/conchy-os/conchy-shell/archive/${_commit}.tar.gz>c
  https://github.com/conchy-os/conchy-config/archive/${_config_commit}.tar.gz>conchy-config-${_config_commit}.tar.gz
  https://github.com/conchy-os/conchy-vpnx/archive/${_vpnx_commit}.tar.gz>conchy-vpnx-${_vpnx_commit}.tar.gz
  https://github.com/conchy-os/conchy-portal/archive/${_portal_commit}.tar.gz>conchy-portal-${_portal_commit}.tar.gz"
-checksum="420da4448fdd5a32f504ac006d370f2f70a3786a5b36f47f83ebd9f7a5ae136b
+checksum="85cf2973606af3eeb97ffba57d44a6d088a5ccaf1b88ce88371035caff8d20d6
  cdbc2d75250a19db8b76ab5c52bc0915976f776101a567067723ad7b6fe39b45
  3792afc2fe1627523c548edd0a41403111a40ee30bbb78a7a85d4d0612d51ffc
  0fd8c3859dcda156fc4fc790d26e066fec6acc14d272576ce1930fbe7bff195a
