@@ -1,14 +1,14 @@
 # Template file for 'conchy-base'
 pkgname=conchy-base
-version=20261216.2
+version=20261218.1
 revision=1
-depends="base-system dbus elogind polkit seatd NetworkManager chrony
+depends="base-system dbus elogind polkit seatd NetworkManager chrony upower
  pipewire wireplumber wireplumber-elogind alsa-pipewire
- vulkan-loader mesa-dri mesa-vulkan-lavapipe sof-firmware
+ vulkan-loader mesa-dri mesa-vulkan-lavapipe sof-firmware linux-firmware
  cryptsetup e2fsprogs dosfstools efibootmgr btrfs-progs limine snapper snooze dracut
  tpm2-tools sbctl
  conchy-system conchy-snap-boot conchy-pkg conchy-doctor"
-conf_files="/etc/xbps.d/10-conchy.conf"
+conf_files="/etc/xbps.d/10-conchy.conf /etc/libinput/local-overrides.quirks"
 short_desc="Pure Void Linux foundation and system plumbing for Conchy OS"
 maintainer="Conchy OS Team <team@conchy-os.org>"
 license="GPL-3.0-or-later"
@@ -16,6 +16,7 @@ homepage="https://github.com/conchy-os/conchy-packages"
 
 do_install() {
 	vinstall "${FILESDIR}/10-conchy.conf" 644 etc/xbps.d
+	vinstall "${FILESDIR}/local-overrides.quirks" 644 etc/libinput
 	vinstall "${FILESDIR}/fa:cb:fa:60:8a:f7:1a:41:91:e1:98:d2:cc:ec:a9:ef.plist" \
 		644 var/db/xbps/keys
 	vinstall "${FILESDIR}/device-profiles/apple/macbookpro.kdl" \

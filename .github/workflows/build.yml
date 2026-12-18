@@ -97,6 +97,7 @@ jobs:
                 conchy-wm \
                 conchy-shell \
                 conchy-session \
+                intel-thc-hid-dkms \
                 conchy-base \
                 conchy-de \
                 conchy-desktop \

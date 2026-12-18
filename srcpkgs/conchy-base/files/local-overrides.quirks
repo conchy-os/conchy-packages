@@ -1,0 +1,4 @@
+[Xiaomi Book Pro 14 BLTP7853 Touchpad]
+MatchName=*BLTP7853*
+MatchUdevType=touchpad
+AttrEventCode=-ABS_MT_PRESSURE;-ABS_PRESSURE;

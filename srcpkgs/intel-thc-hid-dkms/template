@@ -1,0 +1,29 @@
+# Template file for 'intel-thc-hid-dkms'
+# Out-of-tree DKMS packaging of upstream Linux v7.3.9 drivers/hid/intel-thc-hid
+# (commit 9ca5bd83fd) for Void kernels built without CONFIG_INTEL_THC_HID.
+pkgname=intel-thc-hid-dkms
+version=7.3.9
+revision=1
+archs="x86_64*"
+depends="dkms zstd"
+short_desc="Intel Touch Host Controller (THC) QuickI2C/QuickSPI HID DKMS modules (9ca5bd83)"
+maintainer="Conchy OS Team <team@conchy-os.org>"
+license="GPL-2.0-only"
+homepage="https://git.kernel.org/pub/scm/linux/kernel/git/stable/linux.git/tree/drivers/hid/intel-thc-hid?h=v7.3.9"
+dkms_modules="intel-thc-hid ${version}"
+
+do_install() {
+	vmkdir "usr/src/intel-thc-hid-${version}"
+	vcopy "${FILESDIR}/Makefile" "usr/src/intel-thc-hid-${version}"
+	sed "s/@VERSION@/${version}/g" "${FILESDIR}/dkms.conf" \
+		> "${DESTDIR}/usr/src/intel-thc-hid-${version}/dkms.conf"
+	chmod 644 "${DESTDIR}/usr/src/intel-thc-hid-${version}/dkms.conf"
+	vcopy "${FILESDIR}/intel-thc" "usr/src/intel-thc-hid-${version}"
+	vcopy "${FILESDIR}/intel-quicki2c" "usr/src/intel-thc-hid-${version}"
+	vcopy "${FILESDIR}/intel-quickspi" "usr/src/intel-thc-hid-${version}"
+
+	vmkdir usr/share/conchy/build-info
+	printf 'pkg=%s\npkgname=%s\nversion=%s_%s\ncommit=%s\ndate=%s\n' \
+		"${pkgname}" "${pkgname}" "${version}" "${revision}" "9ca5bd83fd" "20261218" \
+		> "${DESTDIR}/usr/share/conchy/build-info/${pkgname}"
+}
