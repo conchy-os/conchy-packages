@@ -1,17 +1,17 @@
 # Template file for 'conchy-system'
 pkgname=conchy-system
-_commit=bb15d921fef0eb339302753cd163ca932c814f2a
-version=20261219.1+gbb15d92
+_commit=a36199276b8fa4ae0ec57181b6ec2bb4e6f9064f
+version=20261219.2+ga361992
 revision=1
 build_style=cargo
 hostmakedepends="pkg-config"
 depends="runit shadow"
-short_desc="Declarative system state and migration runner for Conchy OS (bb15d921)"
+short_desc="Declarative system state and migration runner for Conchy OS (a3619927)"
 maintainer="Conchy OS Team <team@conchy-os.org>"
 license="GPL-3.0-or-later"
 homepage="https://github.com/conchy-os/conchy-system"
 distfiles="${homepage}/archive/${_commit}.tar.gz>conchy-system-${_commit}.tar.gz"
-checksum=ae3f5173634600ab2325c7ed8913dc282b175d8222c88db6cfb95f9ff1c8fcf1
+checksum=11eaf24d70adadabe1d7d60cfe2a9e780b113fc6e69d22de2f9779708f5c9ed7
 
 pre_check() {
 	export HOME="$(mktemp -d "${wrksrc}/home.XXXXXX")"
@@ -22,6 +22,7 @@ do_install() {
 	vinstall resources/10-conchy-base.kdl 644 usr/share/conchy/system
 	vinstall resources/dracut/90conchy-tpm2/module-setup.sh 755 usr/lib/dracut/modules.d/90conchy-tpm2
 	vinstall resources/dracut/90conchy-tpm2/conchy-tpm2-unlock.sh 755 usr/lib/dracut/modules.d/90conchy-tpm2
+	vinstall "${FILESDIR}/20261219-refresh-tpm2-initramfs" 755 usr/share/conchy/migrations/system
 	vmkdir usr/share/conchy/build-info
 	printf 'pkg=%s\npkgname=%s\nversion=%s_%s\ncommit=%s\ndate=%s\n' \
 		"${pkgname}" "${pkgname}" "${version}" "${revision}" "${_commit}" "${version%%.*}" \
