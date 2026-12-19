@@ -1,0 +1,170 @@
+--- a/fetch.c
++++ b/fetch.c
+@@ -4179,6 +4179,7 @@
+   int use_color = 1;
+   int max_frames = 0;
+   int benchmark = 0, frames_set = 0;
++  int settle = 0;
+   float duration = 0.0f;
+   const char *shading = NULL;
+   const char *shading_mode = NULL;
+@@ -4214,6 +4215,7 @@
+           "  --frames <n>              Stop after n frames (0 = unlimited, default)\n"
+           "  --duration <seconds>      Stop after 0.001 to 86400 seconds of rendering\n"
+           "                            With --frames, the first limit reached wins\n"
++          "  --settle                  Make two turns and finish facing forward\n"
+           "  --benchmark               Measure rendering without output or sleep\n"
+           "                            Built-in logo, 120x40 terminal, no config\n"
+           "                            Defaults to 1000 frames unless duration is set\n"
+@@ -4308,6 +4310,8 @@
+       use_color = 0;
+     } else if (strcmp(argv[i], "--benchmark") == 0) {
+       benchmark = 1;
++    } else if (strcmp(argv[i], "--settle") == 0) {
++      settle = 1;
+     } else if (strcmp(argv[i], "--duration") == 0) {
+       if (i + 1 >= argc) {
+         fprintf(stderr, "fetch: option '%s' requires an argument\n", argv[i]);
+@@ -4373,6 +4377,10 @@
+     }
+   }
+ 
++  if (settle && duration <= 0) {
++    fprintf(stderr, "fetch: --settle requires --duration\n");
++    return 1;
++  }
+   if (benchmark) {
+     if (frames_set && max_frames == 0 && duration == 0) {
+       fprintf(stderr, "fetch: --benchmark requires a positive frame count\n");
+@@ -4544,9 +4552,6 @@
+     if (ys > face_up) face_up = ys;
+     if (-ys > face_dn) face_dn = -ys;
+   }
+-  // Place y_center so the logo top lands at row 1 (row 0 is padding)
+-  float fixed_y_center = face_up + 1.0f;
+-
+   // Pre-compute Blinn-Phong half-vector (view direction is constant (0,0,-1))
+   const float hx0 = (light_x + 0.0f), hy0 = (light_y + 0.0f), hz0 = (light_z - 1.0f);
+   const float hl0 = sqrtf(hx0 * hx0 + hy0 * hy0 + hz0 * hz0);
+@@ -4559,12 +4564,11 @@
+     atexit(cleanup);
+   }
+ 
+-  int fetch_start = show_info ? 1 : 0;
+   // Tighten render_height to fit the face-on logo + info,
+   // but not when the user explicitly set --height
+   if (config_height == 0) {
+-    int logo_bottom = (int)(fixed_y_center + face_dn) + 2;
+-    int info_bottom = show_info ? fetch_start + fetch_line_count + 1 : 0;
++    int logo_bottom = (int)(face_up + face_dn) + 3;
++    int info_bottom = show_info ? fetch_line_count + 2 : 0;
+     int needed = logo_bottom > info_bottom ? logo_bottom : info_bottom;
+     if (needed < render_height)
+       render_height = needed;
+@@ -4576,11 +4580,11 @@
+     raw.c_lflag &= ~(ICANON | ECHO);
+     raw.c_cc[VMIN] = 0;
+     raw.c_cc[VTIME] = 0;
+-    tcsetattr(STDIN_FILENO, TCSAFLUSH, &raw);
++    tcsetattr(STDIN_FILENO, settle ? TCSANOW : TCSAFLUSH, &raw);
+   }
+ 
+   if (!benchmark) {
+-    printf("\033[?25l\033[?1002h\033[?1006h\033[2J");
++    fputs(settle ? "\033[?25l\033[2J" : "\033[?25l\033[?1002h\033[?1006h\033[2J", stdout);
+     fflush(stdout);
+   }
+ 
+@@ -4601,6 +4605,8 @@
+ 
+   for (unsigned long long frame = 0;
+        max_frames == 0 || frame < (unsigned long long)max_frames; frame++) {
++    int final_frame = 0;
++    double progress = 0.0;
+     if (duration > 0) {
+       struct timespec now;
+       if (clock_gettime(CLOCK_MONOTONIC, &now) != 0) {
+@@ -4609,14 +4615,24 @@
+       }
+       double elapsed = (double)(now.tv_sec - benchmark_start.tv_sec) +
+                        (now.tv_nsec - benchmark_start.tv_nsec) / 1e9;
+-      if (elapsed >= duration) break;
++      if (elapsed >= duration) {
++        if (!settle) break;
++        final_frame = 1;
++      }
++      progress = fmin(elapsed / duration, 1.0);
+     }
++    if (settle && max_frames > 0 && frame + 1 == (unsigned long long)max_frames)
++      final_frame = 1;
+     // Read input: mouse events control rotation, any other key exits.
+     // Peek one byte first — only consume input if it's an escape (mouse).
+     // Non-escape bytes stay in the buffer so the shell gets the keypress.
+     int should_break = 0;
+     struct pollfd pfd = {.fd = STDIN_FILENO, .events = POLLIN};
+-    while (!benchmark && poll(&pfd, 1, 0) > 0) {
++    // At shell startup leave every key or paste byte unread for Fish.
++    if (settle && !benchmark && isatty(STDIN_FILENO) &&
++        poll(&pfd, 1, 0) > 0 && (pfd.revents & POLLIN))
++      final_frame = 1;
++    while (!settle && !benchmark && poll(&pfd, 1, 0) > 0) {
+       static char ibuf[128];
+       static int ibuf_len = 0;
+ 
+@@ -4750,7 +4766,14 @@
+     }
+ 
+     clear_buf();
+-    if (!mouse_dragging) {
++    if (settle) {
++      // Two complete turns, easing to a precisely face-on last frame.
++      float angle = final_frame ? 0.0f :
++          12.566370614359172f * (float)(progress * progress * (3.0 - 2.0 * progress));
++      A = rotate_x ? angle : 0.0f;
++      B = rotate_y ? angle : 0.0f;
++      C = rotate_z ? angle : 0.0f;
++    } else if (!mouse_dragging) {
+       if (drag_vx != 0.0f || drag_vy != 0.0f) {
+         A += drag_vx;
+         B += drag_vy;
+@@ -4765,9 +4788,10 @@
+     float cC = cosf(C), sC = sinf(C);
+ 
+     const float lx = light_x, ly = light_y, lz = light_z;
+-    const float y_center = (!layout_stacked && show_info)
+-                              ? fixed_y_center
+-                              : render_height * 0.5f;
++    // Center both the logo and the visible information in the same frame.
++    const float y_center = render_height * 0.5f;
++    const int fetch_start = show_info && render_height > fetch_line_count
++                              ? (render_height - fetch_line_count) / 2 : 0;
+     const int smax = shading_count - 1;
+     const float half_aw = (float)anim_width * 0.5f;
+     const float k1x2 = K1 * 2.0f;
+@@ -4945,10 +4969,14 @@
+       last_frame_size = (size_t)(p - out_buf);
+       rendered_bytes += last_frame_size;
+       rendered_frames++;
++      if (final_frame)
++        break;
+     } else {
+       if (write(STDOUT_FILENO, out_buf, p - out_buf) < 0)
+         break;
+       rendered_frames++;
++      if (final_frame)
++        break;
+       if (max_frames > 0 && rendered_frames >= (unsigned long long)max_frames)
+         break;
+       unsigned int delay = 50000;
+@@ -4960,7 +4988,10 @@
+         }
+         double remaining = duration - ((double)(now.tv_sec - benchmark_start.tv_sec) +
+                            (now.tv_nsec - benchmark_start.tv_nsec) / 1e9);
+-        if (remaining <= 0) break;
++        if (remaining <= 0) {
++          if (settle) continue;
++          break;
++        }
+         if (remaining < 0.05) delay = (unsigned int)(remaining * 1e6);
+       }
+       usleep(delay);

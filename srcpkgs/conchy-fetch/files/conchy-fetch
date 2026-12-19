@@ -18,7 +18,7 @@ FF_CFG="/usr/share/conchy/fetch/fastfetch.jsonc"
 FETCH_MODE="3d-animated"
 SHOW_LOGO="true"
 CONTINUOUS="false"
-ANIM_DURATION="2"
+ANIM_DURATION="3"
 
 parse_kdl() {
 	cfg_path="$1"
@@ -147,7 +147,7 @@ case "$FETCH_MODE" in
 			if [ "$CONTINUOUS" = "true" ]; then
 				exec void-fetch-3d -l void
 			fi
-			exec void-fetch-3d -l void --duration "$ANIM_DURATION"
+			exec void-fetch-3d -l void --rotate-y --duration "$ANIM_DURATION" --settle
 		fi
 		run_3d_static
 		;;
