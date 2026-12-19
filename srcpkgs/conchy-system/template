@@ -1,17 +1,17 @@
 # Template file for 'conchy-system'
 pkgname=conchy-system
-_commit=d89cf1829d8eb7370faae9316760a0b21d11a508
-version=20261219.3+gd89cf18
+_commit=7fa2414690e56a2d8d83cd4d3527a29a4a8e382a
+version=20261219.4+g7fa2414
 revision=1
 build_style=cargo
 hostmakedepends="pkg-config"
 depends="runit shadow plymouth dejavu-fonts-ttf"
-short_desc="Declarative system state and migration runner for Conchy OS (d89cf182)"
+short_desc="Declarative system state and migration runner for Conchy OS (7fa24146)"
 maintainer="Conchy OS Team <team@conchy-os.org>"
 license="GPL-3.0-or-later"
 homepage="https://github.com/conchy-os/conchy-system"
 distfiles="${homepage}/archive/${_commit}.tar.gz>conchy-system-${_commit}.tar.gz"
-checksum=c858b804c95bb5a97c8d40a5a7e408c2a85b62843354de661fe629b82317be57
+checksum=44d096ca457588bb0e40c2e98317c95bd84ae77074d1b79e1962f71f55f3a7ed
 
 pre_check() {
 	export HOME="$(mktemp -d "${wrksrc}/home.XXXXXX")"
