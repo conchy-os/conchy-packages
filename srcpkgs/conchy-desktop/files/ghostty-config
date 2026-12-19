@@ -2,18 +2,17 @@
 # Installed to /usr/share/conchy/defaults/ghostty/config and /etc/skel/.config/ghostty/config
 # Shell is inherited from the user's login shell (respects chsh).
 
-# Typography (JetBrains Mono -> DejaVu Sans Mono -> Nerd Font symbols fallback)
-font-family = JetBrainsMono Nerd Font
-font-family = JetBrains Mono
+# Typography (Noto Sans Mono -> DejaVu Sans Mono -> Nerd Font symbols fallback)
+font-family = Noto Sans Mono
 font-family = DejaVu Sans Mono
 font-family = Symbols Nerd Font Mono
 font-size = 11
 
 # Clean dark palette matching Conchy OS
-background = #111318
+background = #000000
 foreground = #e6edf3
-cursor-color = #58d1eb
-selection-background = #264f78
+cursor-color = #e0bda6
+selection-background = #383432
 selection-foreground = #e6edf3
 
 palette = 0=#1c2128

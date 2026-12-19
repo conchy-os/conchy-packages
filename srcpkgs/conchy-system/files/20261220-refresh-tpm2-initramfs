@@ -28,6 +28,11 @@ command -v lsinitrd >/dev/null 2>&1 || fail 'lsinitrd is required to refresh exi
 dracut_conf=/etc/dracut.conf.d/10-conchy-resume.conf
 plymouth_conf=/etc/plymouth/plymouthd.conf
 old_omit='omit_dracutmodules+=" network network-legacy nfs cifs iscsi fcoe fcoe-uefi plymouth "'
+theme=/usr/share/plymouth/themes/conchy/conchy.script
+check_theme=no
+if [ -f "$plymouth_conf" ] && grep -Eq '^[[:space:]]*Theme[[:space:]]*=[[:space:]]*conchy[[:space:]]*$' "$plymouth_conf"; then
+    check_theme=yes
+fi
 enable_gui=no
 if [ -f "$dracut_conf" ] && grep -Fxq "$old_omit" "$dracut_conf" &&
     grep -Eq '^add_dracutmodules\+=".* conchy-tpm2 ' "$dracut_conf"; then
@@ -45,7 +50,10 @@ for image in "$esp"/initramfs-*.img; do
     modules=$(lsinitrd -m "$image") || fail "cannot inspect $image"
     printf '%s\n' "$modules" | grep -qx conchy-tpm2 || continue
     if [ "$enable_gui" = no ] && lsinitrd -f "$embedded_hook" "$image" 2>/dev/null | cmp -s "$hook" -; then
-        continue
+        # Preserve console-only and custom Plymouth configurations.
+        [ "$check_theme" = yes ] || continue
+        printf '%s\n' "$modules" | grep -qx plymouth || continue
+        lsinitrd -f "$theme" "$image" 2>/dev/null | cmp -s "$theme" - && continue
     fi
     set -- "$@" "$image"
 done
@@ -136,9 +144,9 @@ for image; do
     modules=$(lsinitrd -m "$replacement") || fail "cannot inspect rebuilt image for $kernel"
     printf '%s\n' "$modules" | grep -qx conchy-tpm2 || fail "rebuilt image for $kernel is missing the TPM2 module"
     lsinitrd -f "$embedded_hook" "$replacement" | cmp -s "$hook" - || fail "rebuilt image for $kernel has the wrong TPM2 hook"
-    if [ "$enable_gui" = yes ]; then
+    if [ "$enable_gui" = yes ] || [ "$check_theme" = yes ]; then
         printf '%s\n' "$modules" | grep -qx plymouth || fail "rebuilt image for $kernel is missing Plymouth"
-        if grep -Eq '^Theme[[:space:]]*=[[:space:]]*conchy[[:space:]]*$' "$plymouth_conf"; then
+        if grep -Eq '^[[:space:]]*Theme[[:space:]]*=[[:space:]]*conchy[[:space:]]*$' "$plymouth_conf"; then
             lsinitrd -f /usr/share/plymouth/themes/conchy/conchy.script "$replacement" | cmp -s /usr/share/plymouth/themes/conchy/conchy.script - || fail "rebuilt image for $kernel is missing the Conchy theme"
         fi
     fi

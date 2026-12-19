@@ -1,7 +1,7 @@
 # Template file for 'conchy-desktop'
 pkgname=conchy-desktop
-version=20261219
-revision=4
+version=20261220
+revision=1
 depends="conchy-base conchy-de conchy-files conchy-shot conchy-dev
  xdg-desktop-portal xdg-user-dirs xdg-utils
  dconf gvfs libnotify ghostty wl-clipboard shared-mime-info
@@ -46,6 +46,7 @@ do_install() {
 	vinstall "${FILESDIR}/starship.toml" 644 etc/skel/.config starship.toml
 	vinstall "${FILESDIR}/starship.toml" 644 usr/share/conchy/defaults starship.toml
 	vinstall "${FILESDIR}/20261219-terminal-defaults" 755 usr/share/conchy/migrations/user 20261219-terminal-defaults
+	vinstall "${FILESDIR}/20261220-ghostty-font" 755 usr/share/conchy/migrations/user
 
 	# Default MIME associations
 	vinstall "${FILESDIR}/mimeapps.list" 644 etc/xdg mimeapps.list
