@@ -40,10 +40,13 @@ window-decoration = none
 gtk-titlebar = false
 gtk-tabs-location = hidden
 keybind = ctrl+shift+t=unbind
-background-opacity = 0.94
+background-opacity = 1.0
 confirm-close-surface = false
 
 # Smooth scrolling & input
 mouse-scroll-multiplier = 3
 scrollback-limit = 10000000
 copy-on-select = clipboard
+
+# Optional palette exported by Conchy Shell.
+config-file = ?../conchy/ghostty-colors

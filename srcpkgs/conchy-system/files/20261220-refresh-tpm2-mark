@@ -29,6 +29,7 @@ dracut_conf=/etc/dracut.conf.d/10-conchy-resume.conf
 plymouth_conf=/etc/plymouth/plymouthd.conf
 old_omit='omit_dracutmodules+=" network network-legacy nfs cifs iscsi fcoe fcoe-uefi plymouth "'
 theme=/usr/share/plymouth/themes/conchy/conchy.script
+logo=/usr/share/plymouth/themes/conchy/conchy.png
 check_theme=no
 if [ -f "$plymouth_conf" ] && grep -Eq '^[[:space:]]*Theme[[:space:]]*=[[:space:]]*conchy[[:space:]]*$' "$plymouth_conf"; then
     check_theme=yes
@@ -53,7 +54,10 @@ for image in "$esp"/initramfs-*.img; do
         # Preserve console-only and custom Plymouth configurations.
         [ "$check_theme" = yes ] || continue
         printf '%s\n' "$modules" | grep -qx plymouth || continue
-        lsinitrd -f "$theme" "$image" 2>/dev/null | cmp -s "$theme" - && continue
+        if lsinitrd -f "$theme" "$image" 2>/dev/null | cmp -s "$theme" - &&
+            lsinitrd -f "$logo" "$image" 2>/dev/null | cmp -s "$logo" -; then
+            continue
+        fi
     fi
     set -- "$@" "$image"
 done
@@ -148,6 +152,7 @@ for image; do
         printf '%s\n' "$modules" | grep -qx plymouth || fail "rebuilt image for $kernel is missing Plymouth"
         if grep -Eq '^[[:space:]]*Theme[[:space:]]*=[[:space:]]*conchy[[:space:]]*$' "$plymouth_conf"; then
             lsinitrd -f /usr/share/plymouth/themes/conchy/conchy.script "$replacement" | cmp -s /usr/share/plymouth/themes/conchy/conchy.script - || fail "rebuilt image for $kernel is missing the Conchy theme"
+            lsinitrd -f "$logo" "$replacement" | cmp -s "$logo" - || fail "rebuilt image for $kernel is missing the Conchy mark"
         fi
     fi
 done
