@@ -1,8 +1,8 @@
 # Template file for 'conchy-wm'
 pkgname=conchy-wm
-_commit=5989e8a3e9b49efd2c67da87ff8ca8fcfe050dcd
+_commit=ee9f087768750693a2f06e1f19fcd9ab40915375
 _smithay_commit=8faed9c652ebffeabdb2eace6f64fc06d190caf7
-version=20261219.2+g5989e8a
+version=20261219.3+gee9f087
 revision=1
 build_style=cargo
 build_helper="qemu"
@@ -16,18 +16,21 @@ makedepends="eudev-libudev-devel libxkbcommon-devel libinput-devel libgbm-devel
  MesaLib-devel libglvnd-devel shaderc"
 depends="wayland mesa vulkan-loader mesa-vulkan-lavapipe pipewire wireplumber seatd elogind dbus"
 checkdepends="dejavu-fonts-ttf"
-short_desc="Scrollable-tiling Wayland compositor for Conchy OS (5989e8a3)"
+short_desc="Scrollable-tiling Wayland compositor for Conchy OS (ee9f0877)"
 maintainer="Conchy OS Team <team@conchy-os.org>"
 license="GPL-3.0-or-later"
 homepage="https://github.com/conchy-os/conchy-wm"
 distfiles="https://github.com/conchy-os/conchy-wm/archive/${_commit}.tar.gz>conchy-wm-${_commit}.tar.gz
  https://github.com/conchy-os/smithay/archive/${_smithay_commit}.tar.gz>smithay-${_smithay_commit}.tar.gz"
-checksum="b7aee0bf394aaad3a8fe0adb39b3ac3a7f46c5bfbd40e136462e2fe38f963bc1
+checksum="13e670ae66f21b698008a4268e099f1bca592a51f343c89758dab4be46464efc
  66e6e4fb9f6dc72372cdf0eaa296baa6cc4730606083deaaaeca8663e9e7d46a"
 
 post_extract() {
 	mv "conchy-wm-${_commit}" conchy-wm
 	mv "smithay-${_smithay_commit}" smithay
+	# Conchy OS uses Super+C as an additional close-window shortcut.
+	sed -i 's/^    Mod+C { center-column; }$/    Mod+C repeat=false { close-window; }\n    Mod+Shift+C { center-column; }/' \
+		conchy-wm/resources/default-config.kdl
 }
 
 pre_build() {

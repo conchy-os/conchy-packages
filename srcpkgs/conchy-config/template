@@ -1,17 +1,17 @@
 # Template file for 'conchy-config'
 pkgname=conchy-config
-_commit=b4abf485998007803c1496cf29a62ba11e0fd8bf
-version=20261219.1+gb4abf48
+_commit=e86af720e9e14ea9bef6d8f6a249959ce58dd069
+version=20261219.2+ge86af72
 revision=1
 build_style=cargo
 hostmakedepends="pkg-config"
 depends="dbus"
-short_desc="Reactive KDL configuration daemon and CLI for Conchy OS (b4abf485)"
+short_desc="Reactive KDL configuration daemon and CLI for Conchy OS (e86af720)"
 maintainer="Conchy OS Team <team@conchy-os.org>"
 license="GPL-3.0-or-later"
 homepage="https://github.com/conchy-os/conchy-config"
 distfiles="${homepage}/archive/${_commit}.tar.gz>conchy-config-${_commit}.tar.gz"
-checksum=30032836b7aaaf8fe26c3feca2550ffe51b3ba4a60795caf0e685848124d01c9
+checksum=1807736b276a100c21f423af8cf4ca94395a4fed265f8f00d689232d8c52f667
 
 pre_check() {
 	export XDG_CONFIG_HOME="$(mktemp -d "${wrksrc}/xdg-config.XXXXXX")"

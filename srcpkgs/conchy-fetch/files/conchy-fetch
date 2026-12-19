@@ -15,7 +15,7 @@ USER_CFG="${CFG_DIR}/terminal.kdl"
 LOGO_FILE="/usr/share/conchy/fetch/void-3d-conchy.txt"
 FF_CFG="/usr/share/conchy/fetch/fastfetch.jsonc"
 
-FETCH_MODE="3d-static"
+FETCH_MODE="3d-animated"
 SHOW_LOGO="true"
 CONTINUOUS="false"
 ANIM_DURATION="2"

@@ -68,7 +68,7 @@ jobs:
             ghcr.io/void-linux/void-glibc-full:latest sh -c '
               set -eu
               xbps-install -Syu xbps >/dev/null
-              xbps-install -Sy bash libarchive binutils file patch gawk less libxcrypt-devel git gcc make >/dev/null
+              xbps-install -Sy bash libarchive binutils file patch gawk less libxcrypt-devel git gcc make gzip bzip2 xz zstd >/dev/null
               git config --global --add safe.directory /hostrepo
               git config --global --add safe.directory /void-packages
               ln -sfn / /hostrepo/masterdir
@@ -121,6 +121,10 @@ jobs:
                 fi
               done
             '
+
+      - name: Make container build caches readable by the runner
+        if: always()
+        run: sudo chmod -R a+rX hostdir
 
       - name: Save XBPS and Cargo caches
         if: always()
