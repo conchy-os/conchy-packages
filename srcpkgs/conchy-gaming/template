@@ -1,12 +1,13 @@
 # Template file for 'conchy-gaming'
 pkgname=conchy-gaming
 version=20261216.2
-revision=1
+revision=2
 depends="conchy-base
  void-repo-nonfree void-repo-multilib void-repo-multilib-nonfree
  steam
- libgcc-32bit libstdc++-32bit libdrm-32bit libglvnd-32bit
+ glibc-32bit libgcc-32bit libstdc++-32bit libdrm-32bit libglvnd-32bit libva-32bit
  mesa-dri-32bit mesa-vulkan-intel-32bit vulkan-loader-32bit
+ libpulseaudio-32bit alsa-lib-32bit
  wine wine-32bit winetricks
  gamemode MangoHud gamescope"
 short_desc="Gaming metapackage for Conchy OS (Steam, 32-bit Vulkan/GL, Wine, MangoHud, gamescope)"

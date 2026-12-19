@@ -1,18 +1,18 @@
 # Template file for 'conchy-install'
 pkgname=conchy-install
-_commit=46eef14d60c442dba3c4194274678d968e7d8fce
-version=20261219.4+g46eef14
+_commit=8e0154c52a863461bef04aa9e846723deaec24e3
+version=20261219.5+g8e0154c
 revision=1
 build_style=cargo
 make_build_args="-p conchy-install"
 hostmakedepends="pkg-config"
 depends="btrfs-progs cryptsetup dosfstools e2fsprogs efibootmgr gptfdisk limine parted snapper snooze util-linux xbps"
-short_desc="Interactive TUI and unattended installer for Conchy OS (46eef14d)"
+short_desc="Interactive TUI and unattended installer for Conchy OS (8e0154c5)"
 maintainer="Conchy OS Team <team@conchy-os.org>"
 license="GPL-3.0-or-later"
 homepage="https://github.com/conchy-os/conchy-install"
 distfiles="${homepage}/archive/${_commit}.tar.gz>conchy-install-${_commit}.tar.gz"
-checksum=22c9ff7fd13caec088fe481fcabb826072945a40ded7e52bf34cd5912d0ab953
+checksum=1d16f80b49cf6fcaf57b0f3fa631245f38948b5e6ae9c48e4ca62820f8aee0e5
 
 pre_check() {
 	export HOME="$(mktemp -d "${wrksrc}/home.XXXXXX")"

@@ -1,5 +1,5 @@
 #!/bin/sh
-# Refresh installed TPM2 initramfs images after the PIN console changes.
+# Refresh installed TPM2 initramfs images and enable the graphical PIN prompt.
 set -eu
 umask 077
 
@@ -23,6 +23,17 @@ embedded_hook=/var/lib/dracut/hooks/initqueue/settled/10-conchy-tpm2-unlock.sh
 [ -r "$hook" ] || fail 'the installed TPM2 dracut hook is missing'
 command -v lsinitrd >/dev/null 2>&1 || fail 'lsinitrd is required to refresh existing initramfs images'
 
+# Only migrate the original installer-managed Plymouth omission. Other
+# dracut configurations can continue to use the console prompt.
+dracut_conf=/etc/dracut.conf.d/10-conchy-resume.conf
+plymouth_conf=/etc/plymouth/plymouthd.conf
+old_omit='omit_dracutmodules+=" network network-legacy nfs cifs iscsi fcoe fcoe-uefi plymouth "'
+enable_gui=no
+if [ -f "$dracut_conf" ] && grep -Fxq "$old_omit" "$dracut_conf" &&
+    grep -Eq '^add_dracutmodules\+=".* conchy-tpm2 ' "$dracut_conf"; then
+    enable_gui=yes
+fi
+
 # Only update regular boot images with installed kernels and the TPM module.
 # Snapshot-specific cached images belong to their original system snapshots.
 set --
@@ -33,7 +44,9 @@ for image in "$esp"/initramfs-*.img; do
     [ -d "/lib/modules/$kernel" ] && [ -f "$esp/vmlinuz-$kernel" ] || continue
     modules=$(lsinitrd -m "$image") || fail "cannot inspect $image"
     printf '%s\n' "$modules" | grep -qx conchy-tpm2 || continue
-    lsinitrd -f "$embedded_hook" "$image" 2>/dev/null | cmp -s "$hook" - && continue
+    if [ "$enable_gui" = no ] && lsinitrd -f "$embedded_hook" "$image" 2>/dev/null | cmp -s "$hook" -; then
+        continue
+    fi
     set -- "$@" "$image"
 done
 [ "$#" -gt 0 ] || exit 0
@@ -68,6 +81,8 @@ changed=no
 complete=no
 backup_ready=no
 esp_tmp=""
+config_changed=no
+config_backup="$work/previous-config"
 
 cleanup() {
     status=$?
@@ -77,6 +92,15 @@ cleanup() {
         if ! cp -a "$backup/." "$esp/" || ! sync -f "$esp"; then
             printf 'conchy-system: automatic rollback failed; boot backup retained at %s\n' "$backup" >&2
             status=1
+        fi
+    fi
+    if [ "$config_changed" = yes ] && [ "$complete" = no ]; then
+        if ! cp -p "$config_backup/dracut.conf" "$dracut_conf" ||
+            ! cp -p "$config_backup/plymouthd.conf" "$plymouth_conf"; then
+            printf 'conchy-system: configuration rollback failed; backup retained at %s\n' "$config_backup" >&2
+            status=1
+            backup_ready=yes
+            changed=yes
         fi
     fi
     if [ -n "$esp_tmp" ]; then rm -f "$esp_tmp"; fi
@@ -89,6 +113,19 @@ cleanup() {
 trap cleanup 0
 trap 'exit 1' HUP INT TERM
 
+if [ "$enable_gui" = yes ]; then
+    command -v plymouth-set-default-theme >/dev/null 2>&1 || fail 'Plymouth is required for the graphical PIN prompt'
+    [ -f "$plymouth_conf" ] || fail 'Plymouth configuration is missing'
+    mkdir "$config_backup"
+    cp -p "$dracut_conf" "$config_backup/dracut.conf"
+    cp -p "$plymouth_conf" "$config_backup/plymouthd.conf"
+    config_changed=yes
+    sed -i '/^omit_dracutmodules+=/s/ plymouth / /; /^add_dracutmodules+=/s/ conchy-tpm2 / conchy-tpm2 plymouth /' "$dracut_conf"
+    if ! grep -Eq '^[[:space:]]*Theme[[:space:]]*=' "$plymouth_conf"; then
+        plymouth-set-default-theme conchy || fail 'could not select the Conchy Plymouth theme'
+    fi
+fi
+
 mkdir "$staged"
 for image; do
     name=${image##*/}
@@ -99,6 +136,12 @@ for image; do
     modules=$(lsinitrd -m "$replacement") || fail "cannot inspect rebuilt image for $kernel"
     printf '%s\n' "$modules" | grep -qx conchy-tpm2 || fail "rebuilt image for $kernel is missing the TPM2 module"
     lsinitrd -f "$embedded_hook" "$replacement" | cmp -s "$hook" - || fail "rebuilt image for $kernel has the wrong TPM2 hook"
+    if [ "$enable_gui" = yes ]; then
+        printf '%s\n' "$modules" | grep -qx plymouth || fail "rebuilt image for $kernel is missing Plymouth"
+        if grep -Eq '^Theme[[:space:]]*=[[:space:]]*conchy[[:space:]]*$' "$plymouth_conf"; then
+            lsinitrd -f /usr/share/plymouth/themes/conchy/conchy.script "$replacement" | cmp -s /usr/share/plymouth/themes/conchy/conchy.script - || fail "rebuilt image for $kernel is missing the Conchy theme"
+        fi
+    fi
 done
 
 mkdir "$backup"
@@ -121,6 +164,17 @@ for image; do
     mv -f "$esp_tmp" "$image" || fail "could not replace $image"
     esp_tmp=""
 done
+
+if [ "$enable_gui" = yes ]; then
+    # Only update the regular primary entry. Recovery entries retain their
+    # original command line, and the synchronizer refreshes managed snapshots.
+    awk '
+        /^[[:space:]]*\// { primary = ($0 ~ /^[[:space:]]*\/Conchy OS[[:space:]]*$/) }
+        primary && /^[[:space:]]*cmdline:/ && $0 !~ /[[:space:]]splash([[:space:]]|$)/ { $0 = $0 " splash" }
+        { print }
+    ' "$esp/limine.conf" > "$work/limine.conf"
+    cp "$work/limine.conf" "$esp/limine.conf"
+fi
 
 # The normal boot synchronizer preserves user entries, refreshes the managed
 # snapshot entries and re-hashes/signs Limine when Secure Boot is configured.
