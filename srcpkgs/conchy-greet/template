@@ -1,8 +1,8 @@
 # Template file for 'conchy-greet'
 pkgname=conchy-greet
-_commit=38156f85ce079f5bae20c5b1a5568f9bd10cf1d3
+_commit=bfcd51c9ec203d202a23a367e3a3ed114bbc04c7
 _lock_commit=0ef938597ee58842b58ae42b4c4a3452839a048f
-version=20261219.1+g38156f8
+version=20261219.2+gbfcd51c
 revision=1
 build_style=cargo
 create_wrksrc=yes
@@ -12,13 +12,13 @@ makedepends="wayland-devel libxkbcommon-devel"
 depends="greetd wayland libxkbcommon dejavu-fonts-ttf conchy-wm"
 checkdepends="dejavu-fonts-ttf"
 conf_files="/etc/pam.d/greetd-conchy"
-short_desc="Wayland layer-shell greeter for greetd on Conchy OS (38156f85)"
+short_desc="Wayland layer-shell greeter for greetd on Conchy OS (bfcd51c9)"
 maintainer="Conchy OS Team <team@conchy-os.org>"
 license="GPL-3.0-or-later"
 homepage="https://github.com/conchy-os/conchy-greet"
 distfiles="https://github.com/conchy-os/conchy-greet/archive/${_commit}.tar.gz>conchy-greet-${_commit}.tar.gz
  https://github.com/conchy-os/conchy-lock/archive/${_lock_commit}.tar.gz>conchy-lock-${_lock_commit}.tar.gz"
-checksum="40aeed10ebb7dcf9360593fedd869db82fab0d7935ea7613189ef722ed0b90a7
+checksum="6305b37e6ea21d5a53083d455c137cc99b60071464dbee5809e350e26b9280d6
  7af1ff256a1cf8473780e2eaa1d67181c6ea0bfba20171290ff9e5b2d31a6381"
 
 post_extract() {

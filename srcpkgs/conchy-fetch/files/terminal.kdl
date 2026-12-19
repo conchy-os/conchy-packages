@@ -1,6 +1,6 @@
 // ==============================================================================
 // Conchy OS - Terminal & Shell Experience Configuration
-// Location: ~/.config/conchy/terminal.kdl or /usr/share/conchy/defaults/terminal.kdl
+// Location: ~/.config/conchy/terminal.kdl, /etc/conchy/terminal.kdl, or /usr/share/conchy/defaults/terminal.kdl
 // ==============================================================================
 
 fetch-mode "3d-static"       // 3d-static, 3d-animated, fastfetch, off

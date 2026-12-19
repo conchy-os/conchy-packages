@@ -1,8 +1,6 @@
 # Conchy OS default Ghostty configuration
 # Installed to /usr/share/conchy/defaults/ghostty/config and /etc/skel/.config/ghostty/config
-
-# Shell
-command = /usr/bin/fish
+# Shell is inherited from the user's login shell (respects chsh).
 
 # Typography (JetBrains Mono -> DejaVu Sans Mono -> Nerd Font symbols fallback)
 font-family = JetBrainsMono Nerd Font

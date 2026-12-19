@@ -1,9 +1,14 @@
 # Conchy OS CLI defaults for POSIX/bash login and interactive shells.
 
-export EDITOR=nano
-export VISUAL=nano
+: "${EDITOR:=nano}"
+: "${VISUAL:=nano}"
+export EDITOR VISUAL
 
 if [ -n "${HOME:-}" ]; then
+	case ":${PATH}:" in
+		*":${HOME}/.antigravity/bin:"*) ;;
+		*) PATH="${HOME}/.antigravity/bin:${PATH}" ;;
+	esac
 	case ":${PATH}:" in
 		*":${HOME}/.opencode/bin:"*) ;;
 		*) PATH="${HOME}/.opencode/bin:${PATH}" ;;

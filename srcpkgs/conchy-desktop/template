@@ -1,13 +1,13 @@
 # Template file for 'conchy-desktop'
 pkgname=conchy-desktop
 version=20261219
-revision=1
+revision=2
 depends="conchy-base conchy-de conchy-files conchy-shot conchy-dev
  xdg-desktop-portal xdg-user-dirs xdg-utils
  dconf gvfs libnotify ghostty wl-clipboard shared-mime-info
  fish-shell starship fastfetch herdr conchy-fetch zoxide
  firefox flatpak loupe celluloid mpv papers
- nano btop git curl unzip 7zip ripgrep fd fzf bat eza jq
+ nano btop git curl unzip 7zip bsdtar ripgrep fd fzf bat eza jq
  docker docker-cli docker-compose docker-buildx lazydocker lazygit github-cli
  adwaita-icon-theme papirus-icon-theme xcursor-themes hicolor-icon-theme
  librsvg dejavu-fonts-ttf noto-fonts-ttf noto-fonts-emoji font-awesome6
@@ -37,7 +37,7 @@ do_install() {
 	vinstall "${FILESDIR}/dconf-00-conchy" 644 etc/dconf/db/local.d 00-conchy
 
 	# Terminal, shell & prompt defaults (new users via /etc/skel + existing/live users via /etc & /usr/share)
-	vinstall "${FILESDIR}/fish-config.fish" 644 etc/skel/.config/fish config.fish
+	vinstall "${FILESDIR}/skel-config.fish" 644 etc/skel/.config/fish config.fish
 	vinstall "${FILESDIR}/fish-config.fish" 644 usr/share/conchy/defaults/fish config.fish
 	vinstall "${FILESDIR}/10-conchy.fish" 644 etc/fish/conf.d 10-conchy.fish
 	vinstall "${FILESDIR}/20-conchy-cli.sh" 644 etc/profile.d 20-conchy-cli.sh

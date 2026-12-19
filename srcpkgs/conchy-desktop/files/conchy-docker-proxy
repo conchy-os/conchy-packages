@@ -6,16 +6,19 @@
 #   conchy-docker-proxy status
 #
 # Atomically updates ONLY the top-level "proxies" key in /etc/docker/daemon.json,
-# preserving all other configuration keys, and sends SIGHUP to runit's docker service
-# when running.
+# preserving all other configuration keys and manual non-loopback proxy configs,
+# and restarts runit's docker service (safe with live-restore: true) when changed.
 
 set -eu
 
 PATH="/usr/bin:/bin:/usr/sbin:/sbin"
-export PATH
+LC_ALL=C
+export PATH LC_ALL
 
 DAEMON_DIR="/etc/docker"
 DAEMON_JSON="${DAEMON_DIR}/daemon.json"
+LOCK_FILE="/run/conchy-docker-proxy.lock"
+STATE_FILE="/run/conchy-docker-proxy.port"
 
 usage() {
 	printf 'Usage: conchy-docker-proxy {enable <port 1024..65535>|disable|status}\n' >&2
@@ -29,11 +32,28 @@ require_jq() {
 	fi
 }
 
-reload_docker() {
+reject_symlink() {
+	if [ -L "$1" ]; then
+		printf 'conchy-docker-proxy: refusing symlink %s\n' "$1" >&2
+		exit 1
+	fi
+}
+
+acquire_lock() {
+	if command -v flock >/dev/null 2>&1; then
+		reject_symlink "$LOCK_FILE"
+		if [ -d /run ] && [ -w /run ]; then
+			exec 9>"$LOCK_FILE"
+			flock 9
+		fi
+	fi
+}
+
+restart_docker() {
 	if command -v sv >/dev/null 2>&1 && [ -d /var/service/docker ]; then
 		case "$(sv status docker 2>/dev/null || true)" in
 			run:*)
-				sv hup docker >/dev/null 2>&1 || true
+				sv restart docker >/dev/null 2>&1 || true
 				;;
 		esac
 	fi
@@ -59,7 +79,20 @@ validate_port() {
 	fi
 }
 
+is_loopback_proxy() {
+	case "$1" in
+		http://127.0.0.1:*)
+			return 0
+			;;
+		*)
+			return 1
+			;;
+	esac
+}
+
 load_base_json() {
+	reject_symlink "$DAEMON_DIR"
+	reject_symlink "$DAEMON_JSON"
 	if [ -f "$DAEMON_JSON" ] && [ -s "$DAEMON_JSON" ]; then
 		if ! jq -e 'type == "object"' "$DAEMON_JSON" >/dev/null 2>&1; then
 			printf 'conchy-docker-proxy: %s is not a valid JSON object\n' "$DAEMON_JSON" >&2
@@ -71,46 +104,129 @@ load_base_json() {
 	fi
 }
 
-atomic_write_json() {
-	filter="$1"
-	shift
+write_state_port() {
+	port="$1"
+	reject_symlink "$STATE_FILE"
+	if [ -d /run ] && [ -w /run ]; then
+		state_tmp="$(mktemp "/run/.conchy-docker-proxy.port.XXXXXX")"
+		printf '%s\n' "$port" > "$state_tmp"
+		chmod 0644 "$state_tmp"
+		mv -f "$state_tmp" "$STATE_FILE"
+	fi
+}
+
+remove_state_port() {
+	reject_symlink "$STATE_FILE"
+	rm -f "$STATE_FILE"
+}
+
+CHANGED=0
+
+atomic_update_proxies() {
+	base_json="$1"
+	filter="$2"
+	shift 2
+
+	CHANGED=0
+	old_proxies="$(printf '%s\n' "$base_json" | jq -cS '.proxies // null')"
+
+	reject_symlink "$DAEMON_DIR"
+	reject_symlink "$DAEMON_JSON"
 	mkdir -p -m 0755 "$DAEMON_DIR"
 	tmp_file="$(mktemp "${DAEMON_DIR}/.daemon.json.tmp.XXXXXX")"
 	trap 'rm -f "$tmp_file"' EXIT HUP INT TERM
 
-	base_json="$(load_base_json)"
 	printf '%s\n' "$base_json" | jq "$@" "$filter" > "$tmp_file"
 	jq -e 'type == "object"' "$tmp_file" >/dev/null
-	chmod 0644 "$tmp_file"
-	mv -f "$tmp_file" "$DAEMON_JSON"
+	new_proxies="$(jq -cS '.proxies // null' "$tmp_file")"
+
+	if [ "$old_proxies" != "$new_proxies" ]; then
+		chmod 0644 "$tmp_file"
+		mv -f "$tmp_file" "$DAEMON_JSON"
+		CHANGED=1
+	else
+		rm -f "$tmp_file"
+	fi
 	trap - EXIT HUP INT TERM
 }
 
 [ "$#" -ge 1 ] || usage
 require_jq
+reject_symlink "$DAEMON_DIR"
+reject_symlink "$DAEMON_JSON"
 
 case "$1" in
 	enable)
 		[ "$#" -eq 2 ] || usage
 		validate_port "$2"
+		acquire_lock
+		reject_symlink "$STATE_FILE"
+		base_json="$(load_base_json)"
+
+		has_proxies="$(printf '%s\n' "$base_json" | jq -r 'if .proxies == null then "no" elif (.proxies | type) == "object" and (.proxies | length) == 0 then "no" else "yes" end')"
+		if [ "$has_proxies" = "yes" ]; then
+			proxies_type="$(printf '%s\n' "$base_json" | jq -r '.proxies | type')"
+			if [ "$proxies_type" != "object" ]; then
+				printf 'conchy-docker-proxy: preserving manual .proxies configuration in %s\n' "$DAEMON_JSON"
+				exit 0
+			fi
+			cur_http="$(printf '%s\n' "$base_json" | jq -r '.proxies["http-proxy"] // empty')"
+			cur_https="$(printf '%s\n' "$base_json" | jq -r '.proxies["https-proxy"] // empty')"
+			if [ -z "$cur_http" ] && [ -z "$cur_https" ]; then
+				printf 'conchy-docker-proxy: preserving manual .proxies configuration in %s\n' "$DAEMON_JSON"
+				exit 0
+			fi
+			if [ -n "$cur_http" ] && ! is_loopback_proxy "$cur_http"; then
+				printf 'conchy-docker-proxy: preserving manual .proxies configuration in %s (%s)\n' "$DAEMON_JSON" "$cur_http"
+				exit 0
+			fi
+			if [ -n "$cur_https" ] && ! is_loopback_proxy "$cur_https"; then
+				printf 'conchy-docker-proxy: preserving manual .proxies configuration in %s (%s)\n' "$DAEMON_JSON" "$cur_https"
+				exit 0
+			fi
+		fi
+
 		proxy_url="http://127.0.0.1:$2"
-		atomic_write_json \
+		atomic_update_proxies "$base_json" \
 			'.proxies = {"http-proxy": $proxy, "https-proxy": $proxy, "no-proxy": "localhost,127.0.0.1,::1"}' \
 			--arg proxy "$proxy_url"
-		reload_docker
+		write_state_port "$2"
+		if [ "$CHANGED" -eq 1 ]; then
+			restart_docker
+		fi
 		printf 'enabled %s\n' "$proxy_url"
 		;;
 	disable)
 		[ "$#" -eq 1 ] || usage
-		atomic_write_json 'del(.proxies)'
-		reload_docker
+		acquire_lock
+		reject_symlink "$STATE_FILE"
+		base_json="$(load_base_json)"
+
+		has_proxies="$(printf '%s\n' "$base_json" | jq -r 'if has("proxies") and .proxies != null then "yes" else "no" end')"
+		if [ "$has_proxies" = "no" ]; then
+			remove_state_port
+			printf 'disabled\n'
+			exit 0
+		fi
+
+		cur_http="$(printf '%s\n' "$base_json" | jq -r 'if (.proxies | type) == "object" then (.proxies["http-proxy"] // empty) else empty end')"
+		if [ ! -f "$STATE_FILE" ] && ! is_loopback_proxy "$cur_http"; then
+			printf 'conchy-docker-proxy: preserving manual .proxies configuration in %s\n' "$DAEMON_JSON"
+			exit 0
+		fi
+
+		atomic_update_proxies "$base_json" 'del(.proxies)'
+		remove_state_port
+		if [ "$CHANGED" -eq 1 ]; then
+			restart_docker
+		fi
 		printf 'disabled\n'
 		;;
 	status)
 		[ "$#" -eq 1 ] || usage
 		if [ -r "$DAEMON_JSON" ] && [ -s "$DAEMON_JSON" ]; then
-			http_proxy="$(jq -r '.proxies["http-proxy"] // empty' "$DAEMON_JSON" 2>/dev/null || true)"
-			https_proxy="$(jq -r '.proxies["https-proxy"] // empty' "$DAEMON_JSON" 2>/dev/null || true)"
+			http_proxy="$(jq -r 'if (.proxies | type) == "object" then (.proxies["http-proxy"] // empty) else empty end' "$DAEMON_JSON" 2>/dev/null || true)"
+			https_proxy="$(jq -r 'if (.proxies | type) == "object" then (.proxies["https-proxy"] // empty) else empty end' "$DAEMON_JSON" 2>/dev/null || true)"
 			if [ -n "$http_proxy" ] || [ -n "$https_proxy" ]; then
 				printf 'enabled %s\n' "${http_proxy:-$https_proxy}"
 				exit 0

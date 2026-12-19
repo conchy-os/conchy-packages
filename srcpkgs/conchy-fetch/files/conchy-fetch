@@ -1,18 +1,24 @@
 #!/bin/sh
 # Conchy OS terminal fetch dispatcher.
-# Reads ~/.config/conchy/terminal.kdl (falling back to /usr/share/conchy/defaults/terminal.kdl)
+# Reads terminal.kdl layers in ascending precedence:
+#   1. /usr/share/conchy/defaults/terminal.kdl
+#   2. /etc/conchy/terminal.kdl
+#   3. ${XDG_CONFIG_HOME:-~/.config}/conchy/terminal.kdl
 # for `fetch-mode` (3d-static | 3d-animated | fastfetch | off) and `show-logo` (true | false).
 
 set -eu
 
+DEFAULT_CFG="/usr/share/conchy/defaults/terminal.kdl"
+SYSTEM_CFG="/etc/conchy/terminal.kdl"
 CFG_DIR="${XDG_CONFIG_HOME:-${HOME}/.config}/conchy"
 USER_CFG="${CFG_DIR}/terminal.kdl"
-DEFAULT_CFG="/usr/share/conchy/defaults/terminal.kdl"
 LOGO_FILE="/usr/share/conchy/fetch/void-3d-conchy.txt"
 FF_CFG="/usr/share/conchy/fetch/fastfetch.jsonc"
 
 FETCH_MODE="3d-static"
 SHOW_LOGO="true"
+CONTINUOUS="false"
+ANIM_DURATION="2"
 
 parse_kdl() {
 	cfg_path="$1"
@@ -26,7 +32,7 @@ parse_kdl() {
 
 		case "$line" in
 			fetch-mode*)
-				val="$(printf '%s' "$line" | sed -nE 's/^fetch-mode[[:space:]]+"?([a-z0-9-]+)"?.*$/\1/p')"
+				val="$(printf '%s' "$line" | sed -nE 's/^fetch-mode[[:space:]]+"?([a-z0-9-]+)"?[[:space:]]*;?([[:space:]].*)?$/\1/p')"
 				case "$val" in
 					3d-static|3d-animated|fastfetch|off)
 						FETCH_MODE="$val"
@@ -34,7 +40,7 @@ parse_kdl() {
 				esac
 				;;
 			show-logo*)
-				val="$(printf '%s' "$line" | sed -nE 's/^show-logo[[:space:]]+(true|false)([[:space:]]|$).*$/\1/p')"
+				val="$(printf '%s' "$line" | sed -nE 's/^show-logo[[:space:]]+(true|false)[[:space:]]*;?([[:space:]]|$).*$/\1/p')"
 				case "$val" in
 					true|false)
 						SHOW_LOGO="$val"
@@ -45,11 +51,9 @@ parse_kdl() {
 	done < "$cfg_path"
 }
 
-if [ -r "$USER_CFG" ]; then
-	parse_kdl "$USER_CFG"
-elif [ -r "$DEFAULT_CFG" ]; then
-	parse_kdl "$DEFAULT_CFG"
-fi
+parse_kdl "$DEFAULT_CFG"
+parse_kdl "$SYSTEM_CFG"
+parse_kdl "$USER_CFG"
 
 # Optional CLI override for quick testing/manual invocation.
 while [ "$#" -gt 0 ]; do
@@ -57,6 +61,19 @@ while [ "$#" -gt 0 ]; do
 		--mode)
 			if [ "$#" -ge 2 ]; then
 				FETCH_MODE="$2"
+				shift 2
+			else
+				shift
+			fi
+			;;
+		--continuous)
+			CONTINUOUS="true"
+			shift
+			;;
+		--duration)
+			if [ "$#" -ge 2 ]; then
+				ANIM_DURATION="$2"
+				CONTINUOUS="false"
 				shift 2
 			else
 				shift
@@ -127,7 +144,10 @@ case "$FETCH_MODE" in
 			run_fastfetch_no_logo
 		fi
 		if [ -t 1 ] && command -v void-fetch-3d >/dev/null 2>&1; then
-			exec void-fetch-3d -l void
+			if [ "$CONTINUOUS" = "true" ]; then
+				exec void-fetch-3d -l void
+			fi
+			exec void-fetch-3d -l void --duration "$ANIM_DURATION"
 		fi
 		run_3d_static
 		;;
