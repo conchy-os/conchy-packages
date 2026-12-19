@@ -1,17 +1,17 @@
 # Template file for 'conchy-vpnx'
 pkgname=conchy-vpnx
-_commit=d546d95c836002c9e46eaa7d37b566a156ac1f0e
-version=20261219.2+gd546d95
+_commit=a161daeea03b40fc7b49f2e3d2f0d8b016537e80
+version=20261219.3+ga161dae
 revision=1
 build_style=cargo
 hostmakedepends="pkg-config make"
 depends="bash mihomo zapret2 dbus libcap-progs polkit dconf gsettings-desktop-schemas nftables"
-short_desc="Mihomo-based VPN client and D-Bus daemon for Conchy OS (d546d95c)"
+short_desc="Mihomo-based VPN client and D-Bus daemon for Conchy OS (a161daee)"
 maintainer="Conchy OS Team <team@conchy-os.org>"
 license="GPL-3.0-or-later"
 homepage="https://github.com/conchy-os/conchy-vpnx"
 distfiles="${homepage}/archive/${_commit}.tar.gz>conchy-vpnx-${_commit}.tar.gz"
-checksum=957433cdc9d91a4e4336bfefef66201a66910cb69c0466b19bfff6ee91311513
+checksum=28ad7c160ad77971cc8ab1ad7e3b6f806a5b44af7f59f7460a23caaa6a4b16fa
 
 pre_check() {
 	export XDG_CONFIG_HOME="$(mktemp -d "${wrksrc}/xdg-config.XXXXXX")"

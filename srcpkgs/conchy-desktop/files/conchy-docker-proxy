@@ -209,8 +209,18 @@ case "$1" in
 			exit 0
 		fi
 
-		cur_http="$(printf '%s\n' "$base_json" | jq -r 'if (.proxies | type) == "object" then (.proxies["http-proxy"] // empty) else empty end')"
-		if [ ! -f "$STATE_FILE" ] && ! is_loopback_proxy "$cur_http"; then
+		proxies_type="$(printf '%s\n' "$base_json" | jq -r '.proxies | type')"
+		if [ "$proxies_type" != "object" ]; then
+			remove_state_port
+			printf 'conchy-docker-proxy: preserving manual .proxies configuration in %s\n' "$DAEMON_JSON"
+			exit 0
+		fi
+		cur_http="$(printf '%s\n' "$base_json" | jq -r '.proxies["http-proxy"] // empty')"
+		cur_https="$(printf '%s\n' "$base_json" | jq -r '.proxies["https-proxy"] // empty')"
+		if { [ -z "$cur_http" ] && [ -z "$cur_https" ]; } \
+			|| { [ -n "$cur_http" ] && ! is_loopback_proxy "$cur_http"; } \
+			|| { [ -n "$cur_https" ] && ! is_loopback_proxy "$cur_https"; }; then
+			remove_state_port
 			printf 'conchy-docker-proxy: preserving manual .proxies configuration in %s\n' "$DAEMON_JSON"
 			exit 0
 		fi
