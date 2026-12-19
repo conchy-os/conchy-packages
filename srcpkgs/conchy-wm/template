@@ -1,8 +1,8 @@
 # Template file for 'conchy-wm'
 pkgname=conchy-wm
-_commit=ee9f087768750693a2f06e1f19fcd9ab40915375
+_commit=93ed28fa7151f3fe931f830bc9512edb897e14e5
 _smithay_commit=8faed9c652ebffeabdb2eace6f64fc06d190caf7
-version=20261219.3+gee9f087
+version=20261220.1+g93ed28f
 revision=1
 build_style=cargo
 build_helper="qemu"
@@ -16,13 +16,13 @@ makedepends="eudev-libudev-devel libxkbcommon-devel libinput-devel libgbm-devel
  MesaLib-devel libglvnd-devel shaderc"
 depends="wayland mesa vulkan-loader mesa-vulkan-lavapipe pipewire wireplumber seatd elogind dbus"
 checkdepends="dejavu-fonts-ttf"
-short_desc="Scrollable-tiling Wayland compositor for Conchy OS (ee9f0877)"
+short_desc="Scrollable-tiling Wayland compositor for Conchy OS (93ed28fa)"
 maintainer="Conchy OS Team <team@conchy-os.org>"
 license="GPL-3.0-or-later"
 homepage="https://github.com/conchy-os/conchy-wm"
 distfiles="https://github.com/conchy-os/conchy-wm/archive/${_commit}.tar.gz>conchy-wm-${_commit}.tar.gz
  https://github.com/conchy-os/smithay/archive/${_smithay_commit}.tar.gz>smithay-${_smithay_commit}.tar.gz"
-checksum="13e670ae66f21b698008a4268e099f1bca592a51f343c89758dab4be46464efc
+checksum="d5cc678d8c20cd9a754ddad9e183d70366cb8ebb92f46a2381104ac85c8e8ea7
  66e6e4fb9f6dc72372cdf0eaa296baa6cc4730606083deaaaeca8663e9e7d46a"
 
 post_extract() {

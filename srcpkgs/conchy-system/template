@@ -1,17 +1,17 @@
 # Template file for 'conchy-system'
 pkgname=conchy-system
-_commit=7fa2414690e56a2d8d83cd4d3527a29a4a8e382a
-version=20261219.4+g7fa2414
+_commit=fd31ce297e05ea0921a60c7ed65c11641bdc69c5
+version=20261220.1+gfd31ce2
 revision=1
 build_style=cargo
 hostmakedepends="pkg-config"
 depends="runit shadow plymouth dejavu-fonts-ttf"
-short_desc="Declarative system state and migration runner for Conchy OS (7fa24146)"
+short_desc="Declarative system state and migration runner for Conchy OS (fd31ce29)"
 maintainer="Conchy OS Team <team@conchy-os.org>"
 license="GPL-3.0-or-later"
 homepage="https://github.com/conchy-os/conchy-system"
 distfiles="${homepage}/archive/${_commit}.tar.gz>conchy-system-${_commit}.tar.gz"
-checksum=44d096ca457588bb0e40c2e98317c95bd84ae77074d1b79e1962f71f55f3a7ed
+checksum=5bbdc89afbf915769bd1d08d4cdb39f9625cd0391bcaef32f05d56357fa677cc
 
 pre_check() {
 	export HOME="$(mktemp -d "${wrksrc}/home.XXXXXX")"
@@ -26,7 +26,7 @@ do_install() {
 	for theme_file in resources/plymouth/conchy/*; do
 		vinstall "$theme_file" 644 usr/share/plymouth/themes/conchy
 	done
-	vinstall "${FILESDIR}/20261219-refresh-tpm2-initramfs" 755 usr/share/conchy/migrations/system
+	vinstall "${FILESDIR}/20261220-refresh-tpm2-initramfs" 755 usr/share/conchy/migrations/system
 	vmkdir usr/share/conchy/build-info
 	printf 'pkg=%s\npkgname=%s\nversion=%s_%s\ncommit=%s\ndate=%s\n' \
 		"${pkgname}" "${pkgname}" "${version}" "${revision}" "${_commit}" "${version%%.*}" \

@@ -1,12 +1,12 @@
 # Template file for 'conchy-shell'
 pkgname=conchy-shell
-_commit=c7a80ee9011b1244fda381fd812ece04f0c4fbc4
-_wm_commit=ee9f087768750693a2f06e1f19fcd9ab40915375
+_commit=a08a558cce7d24e886a427f87bf25d08a02dcdd0
+_wm_commit=93ed28fa7151f3fe931f830bc9512edb897e14e5
 _config_commit=e86af720e9e14ea9bef6d8f6a249959ce58dd069
 _vpnx_commit=373df9306b3a3fbbff21926f492befc3a8002da9
 _portal_commit=9fd881b0f71f1c3a6148c2a49b7bc9168385b96a
-version=20261219.5+gc7a80ee
-revision=2
+version=20261220.1+ga08a558
+revision=1
 build_style=cargo
 create_wrksrc=yes
 build_wrksrc="conchy-shell"
@@ -17,10 +17,10 @@ makedepends="pipewire-devel pulseaudio-devel eudev-libudev-devel wayland-devel
  xcb-util-keysyms-devel xcb-util-renderutil-devel xcb-util-image-devel
  libX11-devel libXext-devel libXcursor-devel libXi-devel libXrandr-devel
  fontconfig-devel freetype-devel vulkan-loader-devel"
-depends="vulkan-loader mesa mesa-vulkan-lavapipe libxkbcommon-x11 pipewire wireplumber
+depends="awww vulkan-loader mesa mesa-vulkan-lavapipe libxkbcommon-x11 pipewire wireplumber
  polkit elogind dbus wl-clipboard dejavu-fonts-ttf conchy-lock conchy-config"
 checkdepends="dejavu-fonts-ttf dbus"
-short_desc="GPUI Wayland desktop shell and control center (c7a80ee9)"
+short_desc="GPUI Wayland desktop shell and control center (a08a558c)"
 maintainer="Conchy OS Team <team@conchy-os.org>"
 license="GPL-3.0-or-later AND ISC AND MIT"
 homepage="https://github.com/conchy-os/conchy-shell"
@@ -29,8 +29,8 @@ distfiles="https://github.com/conchy-os/conchy-shell/archive/${_commit}.tar.gz>c
  https://github.com/conchy-os/conchy-config/archive/${_config_commit}.tar.gz>conchy-config-${_config_commit}.tar.gz
  https://github.com/conchy-os/conchy-vpnx/archive/${_vpnx_commit}.tar.gz>conchy-vpnx-${_vpnx_commit}.tar.gz
  https://github.com/conchy-os/conchy-portal/archive/${_portal_commit}.tar.gz>conchy-portal-${_portal_commit}.tar.gz"
-checksum="d59e9080153254f0926b7974cde34be3c8646a56daef52063c70363ea27a41cf
- 13e670ae66f21b698008a4268e099f1bca592a51f343c89758dab4be46464efc
+checksum="659f137e3c3c45349e348711c9ff4b324a58e1858046251f9cc12cdea2804543
+ d5cc678d8c20cd9a754ddad9e183d70366cb8ebb92f46a2381104ac85c8e8ea7
  1807736b276a100c21f423af8cf4ca94395a4fed265f8f00d689232d8c52f667
  a1588b3994034b80fbb001c4fc32c7c4162a36db3183f3a37937ed309246c652
  e69faa79380915940ed5908869adcd94efb905916c67dacbe0eabab57abd335e"
@@ -63,6 +63,9 @@ do_install() {
 	vbin "target/${RUST_TARGET}/release/conchy-shell"
 	vinstall config/shell.kdl 644 usr/share/conchy/defaults shell.kdl
 	vinstall config/theme.kdl 644 usr/share/conchy/defaults theme.kdl
+	for wallpaper in "${FILESDIR}"/backgrounds/*.png; do
+		vinstall "$wallpaper" 644 usr/share/backgrounds/conchy
+	done
 	vsconf config/shell.kdl
 	vlicense crates/assets/icons/LICENSE
 	vmkdir usr/share/conchy/build-info
