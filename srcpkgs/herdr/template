@@ -1,0 +1,24 @@
+# Template file for 'herdr'
+pkgname=herdr
+version=0.9.5
+revision=1
+archs="x86_64*"
+create_wrksrc=yes
+skip_extraction="herdr-${version}-linux-x86_64"
+nostrip=yes
+short_desc="Terminal workspace multiplexer built for coding agents"
+maintainer="Conchy OS Team <team@conchy-os.org>"
+license="Apache-2.0"
+homepage="https://github.com/herdrdev/herdr"
+distfiles="https://github.com/herdrdev/herdr/releases/download/v${version}/herdr-linux-x86_64>herdr-${version}-linux-x86_64"
+checksum=14d9e8bc8b4a9e0118d77c32266f76d461f09b40342eb23752960bd89f59929d
+
+do_install() {
+	vinstall "${XBPS_SRCDISTDIR}/${pkgname}-${version}/herdr-${version}-linux-x86_64" \
+		755 usr/bin herdr
+
+	vmkdir usr/share/conchy/build-info
+	printf 'pkg=%s\npkgname=%s\nversion=%s_%s\ncommit=%s\ndate=%s\n' \
+		"${pkgname}" "${pkgname}" "${version}" "${revision}" "v${version}" "20261219" \
+		> "${DESTDIR}/usr/share/conchy/build-info/${pkgname}"
+}

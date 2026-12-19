@@ -1,0 +1,146 @@
+#!/bin/sh
+# Conchy OS terminal fetch dispatcher.
+# Reads ~/.config/conchy/terminal.kdl (falling back to /usr/share/conchy/defaults/terminal.kdl)
+# for `fetch-mode` (3d-static | 3d-animated | fastfetch | off) and `show-logo` (true | false).
+
+set -eu
+
+CFG_DIR="${XDG_CONFIG_HOME:-${HOME}/.config}/conchy"
+USER_CFG="${CFG_DIR}/terminal.kdl"
+DEFAULT_CFG="/usr/share/conchy/defaults/terminal.kdl"
+LOGO_FILE="/usr/share/conchy/fetch/void-3d-conchy.txt"
+FF_CFG="/usr/share/conchy/fetch/fastfetch.jsonc"
+
+FETCH_MODE="3d-static"
+SHOW_LOGO="true"
+
+parse_kdl() {
+	cfg_path="$1"
+	[ -r "$cfg_path" ] || return 0
+
+	while IFS= read -r raw_line || [ -n "$raw_line" ]; do
+		# Strip // comments and leading/trailing whitespace.
+		line="${raw_line%%//*}"
+		line="$(printf '%s' "$line" | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//')"
+		[ -n "$line" ] || continue
+
+		case "$line" in
+			fetch-mode*)
+				val="$(printf '%s' "$line" | sed -nE 's/^fetch-mode[[:space:]]+"?([a-z0-9-]+)"?.*$/\1/p')"
+				case "$val" in
+					3d-static|3d-animated|fastfetch|off)
+						FETCH_MODE="$val"
+						;;
+				esac
+				;;
+			show-logo*)
+				val="$(printf '%s' "$line" | sed -nE 's/^show-logo[[:space:]]+(true|false)([[:space:]]|$).*$/\1/p')"
+				case "$val" in
+					true|false)
+						SHOW_LOGO="$val"
+						;;
+				esac
+				;;
+		esac
+	done < "$cfg_path"
+}
+
+if [ -r "$USER_CFG" ]; then
+	parse_kdl "$USER_CFG"
+elif [ -r "$DEFAULT_CFG" ]; then
+	parse_kdl "$DEFAULT_CFG"
+fi
+
+# Optional CLI override for quick testing/manual invocation.
+while [ "$#" -gt 0 ]; do
+	case "$1" in
+		--mode)
+			if [ "$#" -ge 2 ]; then
+				FETCH_MODE="$2"
+				shift 2
+			else
+				shift
+			fi
+			;;
+		--no-logo)
+			SHOW_LOGO="false"
+			shift
+			;;
+		--logo)
+			SHOW_LOGO="true"
+			shift
+			;;
+		3d-static|3d-animated|fastfetch|off)
+			FETCH_MODE="$1"
+			shift
+			;;
+		*)
+			shift
+			;;
+	esac
+done
+
+run_fastfetch_no_logo() {
+	if [ -r "$FF_CFG" ]; then
+		exec fastfetch --config "$FF_CFG" --logo none
+	fi
+	exec fastfetch --logo none
+}
+
+run_3d_static() {
+	if [ "$SHOW_LOGO" = "false" ] || [ ! -r "$LOGO_FILE" ]; then
+		run_fastfetch_no_logo
+	fi
+
+	if [ -r "$FF_CFG" ]; then
+		exec fastfetch \
+			--config "$FF_CFG" \
+			--logo-type file \
+			--logo "$LOGO_FILE" \
+			--logo-color-1 "38;5;29" \
+			--logo-color-2 "38;5;35" \
+			--logo-color-3 "1;38;5;78" \
+			--logo-color-4 "1;38;5;44" \
+			--logo-color-5 "38;5;37" \
+			--logo-padding-left 1 \
+			--logo-padding-right 3
+	fi
+
+	exec fastfetch \
+		--logo-type file \
+		--logo "$LOGO_FILE" \
+		--logo-color-1 "38;5;29" \
+		--logo-color-2 "38;5;35" \
+		--logo-color-3 "1;38;5;78" \
+		--logo-color-4 "1;38;5;44" \
+		--logo-color-5 "38;5;37" \
+		--logo-padding-left 1 \
+		--logo-padding-right 3
+}
+
+case "$FETCH_MODE" in
+	off)
+		exit 0
+		;;
+	3d-animated)
+		if [ "$SHOW_LOGO" = "false" ]; then
+			run_fastfetch_no_logo
+		fi
+		if [ -t 1 ] && command -v void-fetch-3d >/dev/null 2>&1; then
+			exec void-fetch-3d -l void
+		fi
+		run_3d_static
+		;;
+	fastfetch)
+		if [ "$SHOW_LOGO" = "false" ]; then
+			run_fastfetch_no_logo
+		fi
+		if [ -r "$FF_CFG" ]; then
+			exec fastfetch --config "$FF_CFG"
+		fi
+		exec fastfetch
+		;;
+	3d-static|*)
+		run_3d_static
+		;;
+esac

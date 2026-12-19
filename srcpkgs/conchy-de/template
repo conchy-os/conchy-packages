@@ -1,9 +1,9 @@
 # Template file for 'conchy-de'
 pkgname=conchy-de
-version=20261216.1
+version=20261219
 revision=1
 depends="conchy-config greetd conchy-wm conchy-shell conchy-session conchy-greet
- conchy-lock conchy-idle conchy-vpnx mihomo xdg-desktop-portal-conchy
+ conchy-lock conchy-idle conchy-vpnx mihomo zapret2 conchy-rec xdg-desktop-portal-conchy
  xwayland-satellite xorg-server-xwayland playerctl brightnessctl"
 short_desc="Conchy Wayland desktop environment stack (removable without affecting Void base)"
 maintainer="Conchy OS Team <team@conchy-os.org>"

@@ -1,0 +1,4 @@
+# Allow members of the docker and wheel groups to toggle Docker daemon proxy
+# via the hardened conchy-docker-proxy helper without a password prompt.
+%docker ALL=(root) NOPASSWD: /usr/libexec/conchy-docker-proxy
+%wheel ALL=(root) NOPASSWD: /usr/libexec/conchy-docker-proxy

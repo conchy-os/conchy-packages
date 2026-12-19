@@ -1,17 +1,26 @@
 # Template file for 'conchy-desktop'
 pkgname=conchy-desktop
-version=20261216.2
+version=20261219
 revision=1
 depends="conchy-base conchy-de conchy-files conchy-shot conchy-dev
  xdg-desktop-portal xdg-user-dirs xdg-utils
- dconf gvfs libnotify alacritty wl-clipboard shared-mime-info
+ dconf gvfs libnotify ghostty wl-clipboard shared-mime-info
+ fish-shell starship fastfetch herdr conchy-fetch zoxide
+ firefox flatpak loupe celluloid mpv papers
+ nano btop git curl unzip 7zip ripgrep fd fzf bat eza jq
+ docker docker-cli docker-compose docker-buildx lazydocker lazygit github-cli
  adwaita-icon-theme papirus-icon-theme xcursor-themes hicolor-icon-theme
  librsvg dejavu-fonts-ttf noto-fonts-ttf noto-fonts-emoji font-awesome6
  nerd-fonts-symbols-ttf"
 conf_files="
  /etc/elogind/logind.conf.d/10-conchy.conf
  /etc/dconf/profile/user
- /etc/dconf/db/local.d/00-conchy"
+ /etc/dconf/db/local.d/00-conchy
+ /etc/docker/daemon.json
+ /etc/xdg/mimeapps.list
+ /etc/sudoers.d/50-conchy-docker-proxy
+ /etc/profile.d/20-conchy-cli.sh
+ /etc/fish/conf.d/10-conchy.fish"
 short_desc="Full Conchy OS Wayland desktop environment metapackage"
 maintainer="Conchy OS Team <team@conchy-os.org>"
 license="GPL-3.0-or-later"
@@ -26,6 +35,26 @@ do_install() {
 	vinstall "${FILESDIR}/cursor-index.theme" 644 etc/skel/.icons/default index.theme
 	vinstall "${FILESDIR}/dconf-profile-user" 644 etc/dconf/profile user
 	vinstall "${FILESDIR}/dconf-00-conchy" 644 etc/dconf/db/local.d 00-conchy
+
+	# Terminal, shell & prompt defaults (new users via /etc/skel + existing/live users via /etc & /usr/share)
+	vinstall "${FILESDIR}/fish-config.fish" 644 etc/skel/.config/fish config.fish
+	vinstall "${FILESDIR}/fish-config.fish" 644 usr/share/conchy/defaults/fish config.fish
+	vinstall "${FILESDIR}/10-conchy.fish" 644 etc/fish/conf.d 10-conchy.fish
+	vinstall "${FILESDIR}/20-conchy-cli.sh" 644 etc/profile.d 20-conchy-cli.sh
+	vinstall "${FILESDIR}/ghostty-config" 644 etc/skel/.config/ghostty config
+	vinstall "${FILESDIR}/ghostty-config" 644 usr/share/conchy/defaults/ghostty config
+	vinstall "${FILESDIR}/starship.toml" 644 etc/skel/.config starship.toml
+
+	# Default MIME associations
+	vinstall "${FILESDIR}/mimeapps.list" 644 etc/xdg mimeapps.list
+
+	# Docker daemon defaults & hardened proxy toggle helper
+	vinstall "${FILESDIR}/docker-daemon.json" 644 etc/docker daemon.json
+	vinstall "${FILESDIR}/conchy-docker-proxy" 755 usr/libexec conchy-docker-proxy
+	vinstall "${FILESDIR}/50-conchy-docker-proxy" 440 etc/sudoers.d 50-conchy-docker-proxy
+
+	# Declarative system state (docker, bluetoothd, pam-fingerprint)
+	vinstall "${FILESDIR}/30-conchy-desktop.kdl" 644 usr/share/conchy/system 30-conchy-desktop.kdl
 
 	vmkdir usr/share/conchy/build-info
 	printf 'pkg=%s\npkgname=%s\nversion=%s_%s\ncommit=%s\ndate=%s\n' \

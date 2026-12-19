@@ -1,8 +1,8 @@
 # Template file for 'conchy-base'
 pkgname=conchy-base
-version=20261218.1
+version=20261219
 revision=1
-depends="base-system dbus elogind polkit seatd NetworkManager chrony upower
+depends="base-system dbus elogind polkit seatd NetworkManager bluez chrony upower
  pipewire wireplumber wireplumber-elogind alsa-pipewire
  vulkan-loader mesa-dri mesa-vulkan-lavapipe sof-firmware linux-firmware
  cryptsetup e2fsprogs dosfstools efibootmgr btrfs-progs limine snapper snooze dracut

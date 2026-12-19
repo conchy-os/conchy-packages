@@ -1,0 +1,43 @@
+# Template file for 'zed'
+pkgname=zed
+version=1.33.0
+revision=1
+archs="x86_64*"
+wrksrc="zed.app"
+depends="vulkan-loader mesa glib alsa-lib"
+nostrip=yes
+noverifyrdeps=yes
+noshlibprovides=yes
+short_desc="High-performance, multiplayer code editor"
+maintainer="Conchy OS Team <team@conchy-os.org>"
+license="GPL-3.0-or-later"
+homepage="https://zed.dev"
+distfiles="https://github.com/zed-industries/zed/releases/download/v${version}/zed-linux-x86_64.tar.gz>zed-${version}-linux-x86_64.tar.gz"
+checksum=6faf1458d6b77315b9db8d1e5d2ce8d38bf0b0ed31b70d546abc040760da3eba
+
+do_install() {
+	vinstall bin/zed 755 usr/lib/zed/bin zed
+	vinstall libexec/zed-editor 755 usr/lib/zed/libexec zed-editor
+	vmkdir usr/lib/zed/lib
+	vcopy lib/* usr/lib/zed/lib
+
+	vmkdir usr/bin
+	ln -s /usr/lib/zed/bin/zed "${DESTDIR}/usr/bin/zed"
+
+	sed -e 's|^TryExec=zed$|TryExec=/usr/bin/zed|' \
+		-e 's|^Exec=zed |Exec=/usr/bin/zed |' \
+		share/applications/dev.zed.Zed.desktop > dev.zed.Zed.desktop
+	vinstall dev.zed.Zed.desktop 644 usr/share/applications dev.zed.Zed.desktop
+
+	vinstall share/icons/hicolor/512x512/apps/zed.png \
+		644 usr/share/icons/hicolor/512x512/apps zed.png
+	vinstall share/icons/hicolor/1024x1024/apps/zed.png \
+		644 usr/share/icons/hicolor/1024x1024/apps zed.png
+
+	vlicense licenses.md
+
+	vmkdir usr/share/conchy/build-info
+	printf 'pkg=%s\npkgname=%s\nversion=%s_%s\ncommit=%s\ndate=%s\n' \
+		"${pkgname}" "${pkgname}" "${version}" "${revision}" "v${version}" "20261219" \
+		> "${DESTDIR}/usr/share/conchy/build-info/${pkgname}"
+}

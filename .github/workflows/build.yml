@@ -98,6 +98,9 @@ jobs:
                 conchy-shell \
                 conchy-session \
                 intel-thc-hid-dkms \
+                herdr \
+                zed \
+                conchy-fetch \
                 conchy-base \
                 conchy-de \
                 conchy-desktop \

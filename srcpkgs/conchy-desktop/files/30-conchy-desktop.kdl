@@ -1,0 +1,7 @@
+// Declarative desktop services and authentication state for Conchy OS (`conchy-desktop`).
+// Enables Docker, Bluetooth, and PAM fingerprint authentication with password fallback.
+
+service "docker" enabled=true
+service "bluetoothd" enabled=true
+
+pam-fingerprint enabled=true timeout=10

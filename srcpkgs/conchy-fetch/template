@@ -1,0 +1,38 @@
+# Template file for 'conchy-fetch'
+pkgname=conchy-fetch
+_commit=3430aa9425862b2e0d29bbbb94d82b451ef53dc0
+_upstream_ver=2.3.0
+version=20261219
+revision=1
+archs="x86_64*"
+wrksrc="fetch-${_commit}"
+depends="fastfetch"
+short_desc="3D Void/Conchy system fetch tool and fastfetch wrapper for Conchy OS"
+maintainer="Conchy OS Team <team@conchy-os.org>"
+license="ISC, GPL-3.0-or-later"
+homepage="https://github.com/areofyl/fetch"
+distfiles="https://github.com/areofyl/fetch/archive/${_commit}.tar.gz>areofyl-fetch-${_commit}.tar.gz"
+checksum=04caf2743badc168a5ae6352e11e433857fed3a96b36366bb6ac7098b7418c47
+
+do_build() {
+	${CC} ${CFLAGS} ${LDFLAGS} \
+		-DFETCH_VERSION="\"${_upstream_ver}\"" \
+		-DFETCH_CODENAME="\"Conchy OS\"" \
+		-DFETCH_ARCH="\"${XBPS_TARGET_MACHINE}\"" \
+		-DFETCH_OS="\"Linux\"" \
+		-o void-fetch-3d fetch.c -lm
+}
+
+do_install() {
+	vbin void-fetch-3d
+	vinstall "${FILESDIR}/conchy-fetch" 755 usr/bin conchy-fetch
+	vinstall "${FILESDIR}/void-3d-conchy.txt" 644 usr/share/conchy/fetch void-3d-conchy.txt
+	vinstall "${FILESDIR}/fastfetch.jsonc" 644 usr/share/conchy/fetch fastfetch.jsonc
+	vinstall "${FILESDIR}/terminal.kdl" 644 usr/share/conchy/defaults terminal.kdl
+	vlicense LICENSE
+
+	vmkdir usr/share/conchy/build-info
+	printf 'pkg=%s\npkgname=%s\nversion=%s_%s\ncommit=%s\ndate=%s\n' \
+		"${pkgname}" "${pkgname}" "${version}" "${revision}" "${_commit}" "${version%%.*}" \
+		> "${DESTDIR}/usr/share/conchy/build-info/${pkgname}"
+}

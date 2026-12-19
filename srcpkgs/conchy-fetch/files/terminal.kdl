@@ -1,0 +1,9 @@
+// ==============================================================================
+// Conchy OS - Terminal & Shell Experience Configuration
+// Location: ~/.config/conchy/terminal.kdl or /usr/share/conchy/defaults/terminal.kdl
+// ==============================================================================
+
+fetch-mode "3d-static"       // 3d-static, 3d-animated, fastfetch, off
+show-logo true               // Show 3D Void / distribution logo in fetch output
+prompt-preset "informative"  // informative, minimal, two-line, plain
+auto-herdr true              // Auto-start herdr on interactive terminal launch

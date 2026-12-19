@@ -1,0 +1,124 @@
+#!/bin/sh
+# Hardened Conchy OS helper to toggle Docker daemon HTTP(S) proxy settings.
+# Allowed invocations ONLY:
+#   conchy-docker-proxy enable <port>   (1024..65535)
+#   conchy-docker-proxy disable
+#   conchy-docker-proxy status
+#
+# Atomically updates ONLY the top-level "proxies" key in /etc/docker/daemon.json,
+# preserving all other configuration keys, and sends SIGHUP to runit's docker service
+# when running.
+
+set -eu
+
+PATH="/usr/bin:/bin:/usr/sbin:/sbin"
+export PATH
+
+DAEMON_DIR="/etc/docker"
+DAEMON_JSON="${DAEMON_DIR}/daemon.json"
+
+usage() {
+	printf 'Usage: conchy-docker-proxy {enable <port 1024..65535>|disable|status}\n' >&2
+	exit 2
+}
+
+require_jq() {
+	if ! command -v jq >/dev/null 2>&1; then
+		printf 'conchy-docker-proxy: jq is required\n' >&2
+		exit 1
+	fi
+}
+
+reload_docker() {
+	if command -v sv >/dev/null 2>&1 && [ -d /var/service/docker ]; then
+		case "$(sv status docker 2>/dev/null || true)" in
+			run:*)
+				sv hup docker >/dev/null 2>&1 || true
+				;;
+		esac
+	fi
+}
+
+validate_port() {
+	raw="$1"
+	# Reject empty, non-digits, or leading zeros.
+	case "$raw" in
+		""|0*|*[!0-9]*)
+			printf 'conchy-docker-proxy: invalid port (must be integer 1024..65535)\n' >&2
+			exit 2
+			;;
+	esac
+	# Reject absurd lengths before arithmetic evaluation.
+	if [ "${#raw}" -gt 5 ]; then
+		printf 'conchy-docker-proxy: port out of range (1024..65535)\n' >&2
+		exit 2
+	fi
+	if [ "$raw" -lt 1024 ] || [ "$raw" -gt 65535 ]; then
+		printf 'conchy-docker-proxy: port out of range (1024..65535)\n' >&2
+		exit 2
+	fi
+}
+
+load_base_json() {
+	if [ -f "$DAEMON_JSON" ] && [ -s "$DAEMON_JSON" ]; then
+		if ! jq -e 'type == "object"' "$DAEMON_JSON" >/dev/null 2>&1; then
+			printf 'conchy-docker-proxy: %s is not a valid JSON object\n' "$DAEMON_JSON" >&2
+			exit 1
+		fi
+		cat "$DAEMON_JSON"
+	else
+		printf '{}\n'
+	fi
+}
+
+atomic_write_json() {
+	filter="$1"
+	shift
+	mkdir -p -m 0755 "$DAEMON_DIR"
+	tmp_file="$(mktemp "${DAEMON_DIR}/.daemon.json.tmp.XXXXXX")"
+	trap 'rm -f "$tmp_file"' EXIT HUP INT TERM
+
+	base_json="$(load_base_json)"
+	printf '%s\n' "$base_json" | jq "$@" "$filter" > "$tmp_file"
+	jq -e 'type == "object"' "$tmp_file" >/dev/null
+	chmod 0644 "$tmp_file"
+	mv -f "$tmp_file" "$DAEMON_JSON"
+	trap - EXIT HUP INT TERM
+}
+
+[ "$#" -ge 1 ] || usage
+require_jq
+
+case "$1" in
+	enable)
+		[ "$#" -eq 2 ] || usage
+		validate_port "$2"
+		proxy_url="http://127.0.0.1:$2"
+		atomic_write_json \
+			'.proxies = {"http-proxy": $proxy, "https-proxy": $proxy, "no-proxy": "localhost,127.0.0.1,::1"}' \
+			--arg proxy "$proxy_url"
+		reload_docker
+		printf 'enabled %s\n' "$proxy_url"
+		;;
+	disable)
+		[ "$#" -eq 1 ] || usage
+		atomic_write_json 'del(.proxies)'
+		reload_docker
+		printf 'disabled\n'
+		;;
+	status)
+		[ "$#" -eq 1 ] || usage
+		if [ -r "$DAEMON_JSON" ] && [ -s "$DAEMON_JSON" ]; then
+			http_proxy="$(jq -r '.proxies["http-proxy"] // empty' "$DAEMON_JSON" 2>/dev/null || true)"
+			https_proxy="$(jq -r '.proxies["https-proxy"] // empty' "$DAEMON_JSON" 2>/dev/null || true)"
+			if [ -n "$http_proxy" ] || [ -n "$https_proxy" ]; then
+				printf 'enabled %s\n' "${http_proxy:-$https_proxy}"
+				exit 0
+			fi
+		fi
+		printf 'disabled\n'
+		;;
+	*)
+		usage
+		;;
+esac

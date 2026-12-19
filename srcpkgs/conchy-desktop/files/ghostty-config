@@ -1,0 +1,49 @@
+# Conchy OS default Ghostty configuration
+# Installed to /usr/share/conchy/defaults/ghostty/config and /etc/skel/.config/ghostty/config
+
+# Shell
+command = /usr/bin/fish
+
+# Typography (JetBrains Mono -> DejaVu Sans Mono -> Nerd Font symbols fallback)
+font-family = JetBrainsMono Nerd Font
+font-family = JetBrains Mono
+font-family = DejaVu Sans Mono
+font-family = Symbols Nerd Font Mono
+font-size = 11
+
+# Clean dark palette matching Conchy OS
+background = #111318
+foreground = #e6edf3
+cursor-color = #58d1eb
+selection-background = #264f78
+selection-foreground = #e6edf3
+
+palette = 0=#1c2128
+palette = 1=#f47067
+palette = 2=#57ab5a
+palette = 3=#c69026
+palette = 4=#539bf5
+palette = 5=#b083f0
+palette = 6=#39c5cf
+palette = 7=#adbac7
+palette = 8=#636e7b
+palette = 9=#ff938a
+palette = 10=#6bc46d
+palette = 11=#daaa3f
+palette = 12=#6cb6ff
+palette = 13=#dcbdfb
+palette = 14=#56d4dd
+palette = 15=#cdd9e5
+
+# Window & padding
+window-padding-x = 12
+window-padding-y = 10
+window-padding-balance = true
+window-decoration = auto
+background-opacity = 0.94
+confirm-close-surface = false
+
+# Smooth scrolling & input
+mouse-scroll-multiplier = 3
+scrollback-limit = 10000000
+copy-on-select = clipboard
