@@ -1,0 +1,30 @@
+#!/bin/sh
+# Update the previous untouched terminal defaults, preserving custom files.
+set -eu
+
+config_dir="${XDG_CONFIG_HOME:-$HOME/.config}"
+defaults_dir="$(dirname "$0")/../../defaults"
+
+update_default() {
+    target="$config_dir/$1"
+    source="$defaults_dir/$2"
+    old_hash="$3"
+
+    # Never overwrite symlinks or customized configurations.
+    [ ! -L "$target" ] || return 0
+    if [ -e "$target" ]; then
+        [ -f "$target" ] || return 0
+        actual_hash=$(sha256sum "$target")
+        [ "${actual_hash%% *}" = "$old_hash" ] || return 0
+    fi
+
+    mkdir -p "$(dirname "$target")"
+    tmp=$(mktemp "${target}.XXXXXX")
+    if ! cat "$source" > "$tmp" || ! mv -f "$tmp" "$target"; then
+        rm -f "$tmp"
+        return 1
+    fi
+}
+
+update_default starship.toml starship.toml ef3019c430d59fca6eb69124ec38e5f39b157e03f1b5e842b4f3334fe630ddca
+update_default ghostty/config ghostty/config eab5b7a5b08899975fe78c73d386ba17f2b6ec7bd6884de41ef40dd4fa6788a9

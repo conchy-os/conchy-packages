@@ -37,7 +37,10 @@ palette = 15=#cdd9e5
 window-padding-x = 12
 window-padding-y = 10
 window-padding-balance = true
-window-decoration = auto
+window-decoration = none
+gtk-titlebar = false
+gtk-tabs-location = hidden
+keybind = ctrl+shift+t=unbind
 background-opacity = 0.94
 confirm-close-surface = false
 

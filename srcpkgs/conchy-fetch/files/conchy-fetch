@@ -114,10 +114,10 @@ run_3d_static() {
 			--config "$FF_CFG" \
 			--logo-type file \
 			--logo "$LOGO_FILE" \
-			--logo-color-1 "38;5;29" \
+			--logo-color-1 "38;5;22" \
 			--logo-color-2 "38;5;35" \
 			--logo-color-3 "1;38;5;78" \
-			--logo-color-4 "1;38;5;44" \
+			--logo-color-4 "38;5;29" \
 			--logo-color-5 "38;5;37" \
 			--logo-padding-left 1 \
 			--logo-padding-right 3
@@ -126,10 +126,10 @@ run_3d_static() {
 	exec fastfetch \
 		--logo-type file \
 		--logo "$LOGO_FILE" \
-		--logo-color-1 "38;5;29" \
+		--logo-color-1 "38;5;22" \
 		--logo-color-2 "38;5;35" \
 		--logo-color-3 "1;38;5;78" \
-		--logo-color-4 "1;38;5;44" \
+		--logo-color-4 "38;5;29" \
 		--logo-color-5 "38;5;37" \
 		--logo-padding-left 1 \
 		--logo-padding-right 3
