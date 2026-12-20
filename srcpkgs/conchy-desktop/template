@@ -1,18 +1,19 @@
 # Template file for 'conchy-desktop'
 pkgname=conchy-desktop
-version=20261220.5
+version=20261220.6
 revision=1
 depends="conchy-base conchy-de conchy-files conchy-shot conchy-dev
  xdg-desktop-portal xdg-user-dirs xdg-utils
  dconf gvfs libnotify ghostty wl-clipboard shared-mime-info
  fish-shell starship fastfetch herdr conchy-fetch zoxide
  firefox flatpak loupe celluloid mpv
- nano btop git curl unzip 7zip bsdtar ripgrep fd fzf bat eza jq
+ nano btop git rsync curl unzip 7zip bsdtar ripgrep fd fzf bat eza jq
  docker docker-cli docker-compose docker-buildx lazydocker lazygit github-cli
  adwaita-icon-theme papirus-icon-theme xcursor-themes hicolor-icon-theme
  librsvg dejavu-fonts-ttf noto-fonts-ttf noto-fonts-emoji font-awesome6
  nerd-fonts-symbols-ttf"
 conf_files="
+ /etc/NetworkManager/conf.d/20-conchy-connectivity.conf
  /etc/firefox/policies/policies.json
  /etc/elogind/logind.conf.d/10-conchy.conf
  /etc/dconf/profile/user
@@ -29,6 +30,8 @@ homepage="https://github.com/conchy-os/conchy-packages"
 
 do_install() {
 	vinstall "${FILESDIR}/firefox-policies.json" 644 etc/firefox/policies policies.json
+	vinstall "${FILESDIR}/20-conchy-connectivity.conf" 644 etc/NetworkManager/conf.d
+	vinstall "${FILESDIR}/conchy-wifi-login.desktop" 644 usr/share/applications
 	vinstall "${FILESDIR}/greetd-config.toml" 644 usr/share/conchy/greetd config.toml
 	vinstall "${FILESDIR}/10-conchy-logind.conf" 644 etc/elogind/logind.conf.d 10-conchy.conf
 	vinstall "${FILESDIR}/gtk-settings.ini" 644 etc/skel/.config/gtk-3.0 settings.ini
