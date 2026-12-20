@@ -23,8 +23,8 @@ video/x-matroska=io.github.celluloid_player.Celluloid.desktop
 video/x-msvideo=io.github.celluloid_player.Celluloid.desktop
 video/x-ms-wmv=io.github.celluloid_player.Celluloid.desktop
 
-# PDF -> Papers
-application/pdf=org.gnome.Papers.desktop
+# PDF -> ONLYOFFICE when installed, otherwise Firefox
+application/pdf=org.onlyoffice.desktopeditors.desktop;firefox.desktop;
 
 # Web & HTML -> Firefox
 text/html=firefox.desktop
