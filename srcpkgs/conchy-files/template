@@ -1,9 +1,9 @@
 # Template file for 'conchy-files'
 pkgname=conchy-files
-_commit=9dd81a8fcf5fab6a826f5c7600b20033f2670706
+_commit=7aa89e196e179a1c8715f459d2d159a4233c038b
 _config_commit=3e3246d179619bf2d937d4c939435edfdc5c28ea
 _portal_commit=9fd881b0f71f1c3a6148c2a49b7bc9168385b96a
-version=20261220.2+g9dd81a8
+version=20261220.3+g7aa89e1
 revision=1
 build_style=cargo
 create_wrksrc=yes
@@ -16,14 +16,14 @@ makedepends="wayland-devel libxkbcommon-devel libxcb-devel xcb-util-devel
 depends="vulkan-loader mesa mesa-vulkan-lavapipe libxkbcommon-x11 dbus shared-mime-info
  dejavu-fonts-ttf conchy-lock conchy-config"
 checkdepends="dejavu-fonts-ttf"
-short_desc="GPUI file manager and disk analyzer for Conchy OS (9dd81a8f)"
+short_desc="GPUI file manager and disk analyzer for Conchy OS (7aa89e19)"
 maintainer="Conchy OS Team <team@conchy-os.org>"
 license="GPL-3.0-or-later"
 homepage="https://github.com/conchy-os/conchy-files"
 distfiles="https://github.com/conchy-os/conchy-files/archive/${_commit}.tar.gz>conchy-files-${_commit}.tar.gz
  https://github.com/conchy-os/conchy-config/archive/${_config_commit}.tar.gz>conchy-config-${_config_commit}.tar.gz
  https://github.com/conchy-os/conchy-portal/archive/${_portal_commit}.tar.gz>conchy-portal-${_portal_commit}.tar.gz"
-checksum="67f0b0842bed004ba197cd57cc6cbaa94dd9560bd7a7fa26f6f5b6aa94ed84c6
+checksum="2fd7255d04b325fe06292de35c841e1be099c1b2fda924632f1a736de8659a12
  3792afc2fe1627523c548edd0a41403111a40ee30bbb78a7a85d4d0612d51ffc
  e69faa79380915940ed5908869adcd94efb905916c67dacbe0eabab57abd335e"
 
