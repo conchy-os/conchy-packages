@@ -1,11 +1,11 @@
 # Template file for 'conchy-shell'
 pkgname=conchy-shell
-_commit=946432476ed4d82482d500938c9e5fa6d0de0fbb
-_wm_commit=6d7d45c22320d25bb0c4678224c70bd84cfa6bf1
+_commit=7da63467dda5b5efe3d85496270ce08570fa302a
+_wm_commit=8342cd393dc883e5a98962d636f3d269667a3793
 _config_commit=e86af720e9e14ea9bef6d8f6a249959ce58dd069
 _vpnx_commit=373df9306b3a3fbbff21926f492befc3a8002da9
 _portal_commit=9fd881b0f71f1c3a6148c2a49b7bc9168385b96a
-version=20261220.2+g9464324
+version=20261220.3+g7da6346
 revision=1
 build_style=cargo
 create_wrksrc=yes
@@ -20,7 +20,7 @@ makedepends="pipewire-devel pulseaudio-devel eudev-libudev-devel wayland-devel
 depends="awww vulkan-loader mesa mesa-vulkan-lavapipe libxkbcommon-x11 pipewire wireplumber
  polkit elogind dbus wl-clipboard dejavu-fonts-ttf conchy-lock conchy-config"
 checkdepends="dejavu-fonts-ttf dbus"
-short_desc="GPUI Wayland desktop shell and control center (94643247)"
+short_desc="GPUI Wayland desktop shell and control center (7da63467)"
 maintainer="Conchy OS Team <team@conchy-os.org>"
 license="GPL-3.0-or-later AND ISC AND MIT"
 homepage="https://github.com/conchy-os/conchy-shell"
@@ -29,8 +29,8 @@ distfiles="https://github.com/conchy-os/conchy-shell/archive/${_commit}.tar.gz>c
  https://github.com/conchy-os/conchy-config/archive/${_config_commit}.tar.gz>conchy-config-${_config_commit}.tar.gz
  https://github.com/conchy-os/conchy-vpnx/archive/${_vpnx_commit}.tar.gz>conchy-vpnx-${_vpnx_commit}.tar.gz
  https://github.com/conchy-os/conchy-portal/archive/${_portal_commit}.tar.gz>conchy-portal-${_portal_commit}.tar.gz"
-checksum="2bac78b3f9e97dffa7176f445c9653dc2b776bdc0877dda9381e8b944edb8e84
- 1ae6aec47d09a470de533d4783dd3dac55a5de227bd3018c343a9bb86c8a6a9d
+checksum="ff6eba7887f300f5965c72fa3504c9d863588612d7fbb5699023e385c7faeece
+ 6e22bdf58a9928b4a1d1015ba31bad030ee16fd9e8bc4aa2243eed761032b7c5
  1807736b276a100c21f423af8cf4ca94395a4fed265f8f00d689232d8c52f667
  a1588b3994034b80fbb001c4fc32c7c4162a36db3183f3a37937ed309246c652
  e69faa79380915940ed5908869adcd94efb905916c67dacbe0eabab57abd335e"

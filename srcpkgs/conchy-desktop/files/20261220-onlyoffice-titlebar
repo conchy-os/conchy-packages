@@ -1,0 +1,16 @@
+#!/bin/sh
+# Use compositor decorations on first launch of the installer-provided Flatpak.
+# Never replace a user's existing preferences.
+set -eu
+app=org.onlyoffice.desktopeditors
+data=${XDG_DATA_HOME:-"$HOME/.local/share"}
+[ -d "/var/lib/flatpak/app/$app" ] || [ -d "$data/flatpak/app/$app" ] || exit 0
+dir="$HOME/.var/app/$app/config/onlyoffice"
+file="$dir/DesktopEditors.conf"
+[ ! -e "$file" ] && [ ! -L "$file" ] || exit 0
+umask 077
+mkdir -p "$dir"
+tmp=$(mktemp "$dir/.titlebar.XXXXXX")
+trap 'rm -f "$tmp"' EXIT
+printf '[General]\ntitlebar=system\n' > "$tmp"
+ln -T "$tmp" "$file" || [ -e "$file" ]
