@@ -1,7 +1,7 @@
 # Template file for 'conchy-shot'
 pkgname=conchy-shot
-_commit=0cfba759547467908c2b29ea365e74085d015135
-version=20261220.1+g0cfba75
+_commit=986dc74a44b1cb0f724a4d4c5cd64013a4fc56d7
+version=20261220.2+g986dc74
 revision=1
 build_style=cargo
 hostmakedepends="pkg-config"
@@ -10,12 +10,12 @@ makedepends="pango-devel cairo-devel glib-devel wayland-devel dbus-devel
  libglvnd-devel"
 depends="vulkan-loader mesa mesa-vulkan-lavapipe dbus dejavu-fonts-ttf"
 checkdepends="dejavu-fonts-ttf"
-short_desc="Wayland screenshot and annotation tool for Conchy OS (0cfba759)"
+short_desc="Wayland screenshot and annotation tool for Conchy OS (986dc74a)"
 maintainer="Conchy OS Team <team@conchy-os.org>"
 license="GPL-3.0-or-later AND MIT"
 homepage="https://github.com/conchy-os/conchy-shot"
 distfiles="${homepage}/archive/${_commit}.tar.gz>conchy-shot-${_commit}.tar.gz"
-checksum=8ad4583190b7a66d1e41dca5de0b194432d1c5c5e5fc98153ddff1b1474c2dd5
+checksum=16b7bae799eda8e9367dac467f495010de237e173fd67684dd1981165bf6b175
 
 pre_check() {
 	export XDG_CONFIG_HOME="$(mktemp -d "${wrksrc}/xdg-config.XXXXXX")"

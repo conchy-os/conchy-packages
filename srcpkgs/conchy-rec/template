@@ -1,19 +1,19 @@
 # Template file for 'conchy-rec'
 pkgname=conchy-rec
-_commit=76150be3e11dc9f5b98d144b50cd5f0e5d2d8221
-version=20261216.2+g76150be
+_commit=300dc6fb8379c30d2a2b2ef81b8cb41ffa91f2e0
+version=20261220+g300dc6f
 revision=1
 build_style=cargo
 wrksrc="conchy-rec-${_commit}"
 hostmakedepends="pkg-config"
 makedepends="pipewire-devel dbus-devel"
-depends="pipewire wireplumber dbus ffmpeg"
-short_desc="Wayland PipeWire screen recorder CLI for Conchy OS"
+depends="pipewire wireplumber dbus ffmpeg wf-recorder"
+short_desc="Wayland region and screen recorder for Conchy OS (300dc6fb)"
 maintainer="Conchy OS Team <team@conchy-os.org>"
 license="GPL-3.0-or-later"
 homepage="https://github.com/conchy-os/conchy-rec"
 distfiles="${homepage}/archive/${_commit}.tar.gz>conchy-rec-${version}.tar.gz"
-checksum=8be4a5b3a40f432b99376e478ee4adee2259f0f4da16b38c039d4cf79ab6e121
+checksum=f6838f8c3272c4efc1a77dfac7ff64e0de89ed99cbde8a6e31b90d2afb337f4b
 
 pre_check() {
 	export XDG_CONFIG_HOME="$(mktemp -d "${wrksrc}/xdg-config.XXXXXX")"
