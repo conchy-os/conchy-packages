@@ -69,6 +69,26 @@ if status is-interactive
         echo $val
     end
 
+    # Only auto-play the greeting in a large terminal covering the workspace.
+    # Leave an explicit invocation of conchy-fetch available at any size.
+    function __conchy_room_for_fetch
+        test "$COLUMNS" -ge 110; and test "$LINES" -ge 28; or return 1
+        if set -q CONCHY_SOCKET; and command -q conchy-wm; and command -q jq
+            begin
+                conchy-wm msg -j focused-output 2>/dev/null
+                conchy-wm msg -j focused-window 2>/dev/null
+            end | jq -es '
+                .[0].logical as $screen | .[1] as $win |
+                ($screen.width > 0 and $screen.height > 0 and
+                 $win.is_floating == false and
+                 $win.layout.window_size[0] >= 0.9 * $screen.width and
+                 $win.layout.window_size[1] >= 0.85 * $screen.height)
+            ' >/dev/null 2>&1
+            return $status
+        end
+        return 0
+    end
+
     # Defer auto-herdr and conchy-fetch to the first fish_prompt event so that
     # ~/.config/fish/config.fish (e.g. CONCHY_NO_HERDR, PATH, EDITOR) executes first.
     function __conchy_startup --on-event fish_prompt
@@ -105,7 +125,11 @@ if status is-interactive
             and isatty stdout
             and command -q conchy-fetch
             set -g __conchy_fetch_shown 1
-            conchy-fetch
+            if __conchy_room_for_fetch
+                conchy-fetch
+            else
+                conchy-fetch --no-logo
+            end
         end
     end
 end
