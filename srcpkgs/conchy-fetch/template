@@ -3,7 +3,7 @@ pkgname=conchy-fetch
 _commit=3430aa9425862b2e0d29bbbb94d82b451ef53dc0
 _upstream_ver=2.3.0
 version=20261219
-revision=4
+revision=5
 archs="x86_64*"
 wrksrc="fetch-${_commit}"
 depends="fastfetch"
@@ -13,6 +13,12 @@ license="ISC, GPL-3.0-or-later"
 homepage="https://github.com/areofyl/fetch"
 distfiles="https://github.com/areofyl/fetch/archive/${_commit}.tar.gz>areofyl-fetch-${_commit}.tar.gz"
 checksum=04caf2743badc168a5ae6352e11e433857fed3a96b36366bb6ac7098b7418c47
+
+post_extract() {
+	# Ghostty maps ANSI blue and bright blue to the current desktop accent.
+	sed -i -e 's/label_color\[32\] = "35"/label_color[32] = "34"/' \
+		-e '/strcasecmp(distro, "void") == 0)/,+2 s/1;32m/1;34m/g' fetch.c
+}
 
 do_build() {
 	${CC} ${CFLAGS} ${LDFLAGS} \
