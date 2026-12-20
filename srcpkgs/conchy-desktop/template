@@ -1,6 +1,6 @@
 # Template file for 'conchy-desktop'
 pkgname=conchy-desktop
-version=20261220.2
+version=20261220.3
 revision=1
 depends="conchy-base conchy-de conchy-files conchy-shot conchy-dev
  xdg-desktop-portal xdg-user-dirs xdg-utils
@@ -48,6 +48,7 @@ do_install() {
 	vinstall "${FILESDIR}/20261219-terminal-defaults" 755 usr/share/conchy/migrations/user 20261219-terminal-defaults
 	vinstall "${FILESDIR}/20261220-ghostty-font" 755 usr/share/conchy/migrations/user
 	vinstall "${FILESDIR}/20261220-ghostty-palette" 755 usr/share/conchy/migrations/user
+	vinstall "${FILESDIR}/20261220-ghostty-toast" 755 usr/share/conchy/migrations/user
 	vinstall "${FILESDIR}/20261220-onlyoffice-titlebar" 755 usr/share/conchy/migrations/user
 
 	# Default MIME associations
