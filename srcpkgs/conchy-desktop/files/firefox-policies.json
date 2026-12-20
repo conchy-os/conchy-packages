@@ -1,0 +1,33 @@
+{
+  "policies": {
+    "DisableTelemetry": true,
+    "DisableFirefoxStudies": true,
+    "SearchSuggestEnabled": false,
+    "FirefoxSuggest": {
+      "WebSuggestions": false,
+      "SponsoredSuggestions": false,
+      "ImproveSuggest": false,
+      "OnlineEnabled": false,
+      "Locked": true
+    },
+    "FirefoxHome": {
+      "SponsoredTopSites": false,
+      "SponsoredStories": false,
+      "SponsoredPocket": false,
+      "Stories": false,
+      "Weather": false,
+      "Snippets": false,
+      "Locked": false
+    },
+    "Preferences": {
+      "privacy.globalprivacycontrol.enabled": {"Value": true, "Status": "locked"},
+      "browser.crashReports.unsubmittedCheck.autoSubmit2": {"Value": false, "Status": "locked"},
+      "browser.tabs.crashReporting.sendReport": {"Value": false, "Status": "locked"},
+      "browser.discovery.enabled": {"Value": false, "Status": "locked"},
+      "browser.newtabpage.activity-stream.telemetry": {"Value": false, "Status": "locked"},
+      "dom.private-attribution.submission.enabled": {"Value": false, "Status": "locked"},
+      "extensions.getAddons.showPane": {"Value": false, "Status": "default"},
+      "browser.urlbar.speculativeConnect.enabled": {"Value": false, "Status": "locked"}
+    }
+  }
+}
