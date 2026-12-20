@@ -1,0 +1,11 @@
+#!/bin/sh
+# Replace only the previous factory file, preserving personal settings.
+set -eu
+target="${XDG_CONFIG_HOME:-$HOME/.config}/ghostty/config"
+[ -f "$target" ] && [ ! -L "$target" ] || exit 0
+hash=$(sha256sum "$target")
+[ "${hash%% *}" = ea9d562956613f0ccd61410522c76f2fab7538208483aac7b35d10274783bd03 ] || exit 0
+tmp=$(mktemp "${target}.XXXXXX")
+trap 'rm -f "$tmp"' EXIT
+cat "$(dirname "$0")/../../defaults/ghostty/config" > "$tmp"
+mv -f "$tmp" "$target"
