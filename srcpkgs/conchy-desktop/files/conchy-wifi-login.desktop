@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Wi-Fi sign-in
+Name[ru]=Вход в Wi-Fi
+Comment=Pause VPNX and open the network login page
+Comment[ru]=Приостановить VPNX и открыть страницу авторизации сети
+Exec=conchy-vpnx wifi-login
+Icon=network-wireless
+Terminal=false
+Categories=Network;
+Keywords=portal;hotspot;wifi;login;
+Keywords[ru]=портал;авторизация;wifi;вход;
