@@ -1,17 +1,17 @@
 # Template file for 'conchy-pkg'
 pkgname=conchy-pkg
-_commit=9e1efe9b36219b91536d3e15d1094fff36795f3e
-version=20261216.1+g9e1efe9
+_commit=88912b6ae3ef4bf0fcbb5e38eae6a6feb9dfbffe
+version=20261220+g88912b6
 revision=1
 build_style=cargo
 hostmakedepends="pkg-config"
 depends="polkit xbps snapper conchy-snap-boot conchy-system"
-short_desc="Unified update orchestrator and polkit helper for Conchy OS (f3112d66)"
+short_desc="Unified update orchestrator and polkit helper for Conchy OS (88912b6a)"
 maintainer="Conchy OS Team <team@conchy-os.org>"
 license="GPL-3.0-or-later"
 homepage="https://github.com/conchy-os/conchy-pkg"
 distfiles="${homepage}/archive/${_commit}.tar.gz>conchy-pkg-${_commit}.tar.gz"
-checksum=8f21f8e277ef2cee4370de0e8fcb9cd819aa573c3e16d655fe6907390c0dd509
+checksum=3d5719950d3a69b2ee33269dc10b27a4a9824e44a26fb29148bec2a89d8dc322
 
 pre_check() {
 	export HOME="$(mktemp -d "${wrksrc}/home.XXXXXX")"
