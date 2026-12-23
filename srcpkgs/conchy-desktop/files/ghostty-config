@@ -40,6 +40,8 @@ window-decoration = none
 gtk-titlebar = false
 gtk-tabs-location = hidden
 keybind = ctrl+shift+t=unbind
+keybind = ctrl+shift+physical:c=copy_to_clipboard
+keybind = ctrl+shift+physical:v=paste_from_clipboard
 background-opacity = 1.0
 confirm-close-surface = false
 
