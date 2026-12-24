@@ -19,6 +19,7 @@ homepage="https://github.com/conchy-os/conchy-packages"
 
 do_install() {
 	vinstall "${FILESDIR}/00-conchy-quiet.sh" 644 etc/runit/core-services
+	vinstall "${FILESDIR}/00-conchy-shutdown-quiet.sh" 644 etc/runit/shutdown.d 00-conchy-quiet.sh
 	vinstall "${FILESDIR}/10-conchy.conf" 644 etc/xbps.d
 	vinstall "${FILESDIR}/local-overrides.quirks" 644 etc/libinput
 	vinstall "${FILESDIR}/fa:cb:fa:60:8a:f7:1a:41:91:e1:98:d2:cc:ec:a9:ef.plist" \
