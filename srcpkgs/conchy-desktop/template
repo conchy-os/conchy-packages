@@ -1,7 +1,7 @@
 # Template file for 'conchy-desktop'
 pkgname=conchy-desktop
 version=20261220.6
-revision=1
+revision=2
 depends="conchy-base conchy-de conchy-files conchy-shot conchy-dev
  xdg-desktop-portal xdg-user-dirs xdg-utils
  dconf gvfs libnotify ghostty wl-clipboard shared-mime-info
