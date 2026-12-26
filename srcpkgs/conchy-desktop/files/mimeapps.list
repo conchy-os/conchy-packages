@@ -1,27 +1,63 @@
 [Default Applications]
-# Images -> Loupe
-image/avif=org.gnome.Loupe.desktop
-image/bmp=org.gnome.Loupe.desktop
-image/gif=org.gnome.Loupe.desktop
-image/heic=org.gnome.Loupe.desktop
-image/heif=org.gnome.Loupe.desktop
-image/jpeg=org.gnome.Loupe.desktop
-image/jxl=org.gnome.Loupe.desktop
-image/png=org.gnome.Loupe.desktop
-image/svg+xml=org.gnome.Loupe.desktop
-image/tiff=org.gnome.Loupe.desktop
-image/webp=org.gnome.Loupe.desktop
+# Images -> Conchy View
+image/apng=conchy-view.desktop
+image/avif=conchy-view.desktop
+image/bmp=conchy-view.desktop
+image/gif=conchy-view.desktop
+image/jpeg=conchy-view.desktop
+image/jxl=conchy-view.desktop
+image/png=conchy-view.desktop
+image/qoi=conchy-view.desktop
+image/svg+xml=conchy-view.desktop
+image/svg+xml-compressed=conchy-view.desktop
+image/tiff=conchy-view.desktop
+image/vnd.microsoft.icon=conchy-view.desktop
+image/vnd.radiance=conchy-view.desktop
+image/webp=conchy-view.desktop
+image/x-adobe-dng=conchy-view.desktop
+image/x-canon-cr2=conchy-view.desktop
+image/x-canon-cr3=conchy-view.desktop
+image/x-canon-crw=conchy-view.desktop
+image/x-exr=conchy-view.desktop
+image/x-fuji-raf=conchy-view.desktop
+image/x-icon=conchy-view.desktop
+image/x-nikon-nef=conchy-view.desktop
+image/x-nikon-nrw=conchy-view.desktop
+image/x-olympus-orf=conchy-view.desktop
+image/x-panasonic-rw2=conchy-view.desktop
+image/x-pentax-pef=conchy-view.desktop
+image/x-portable-anymap=conchy-view.desktop
+image/x-portable-bitmap=conchy-view.desktop
+image/x-portable-graymap=conchy-view.desktop
+image/x-portable-pixmap=conchy-view.desktop
+image/x-samsung-srw=conchy-view.desktop
+image/x-sony-arw=conchy-view.desktop
+image/x-sony-sr2=conchy-view.desktop
+image/x-sony-srf=conchy-view.desktop
+image/x-tga=conchy-view.desktop
 
-# Video -> Celluloid
-video/mp4=io.github.celluloid_player.Celluloid.desktop
-video/mpeg=io.github.celluloid_player.Celluloid.desktop
-video/ogg=io.github.celluloid_player.Celluloid.desktop
-video/quicktime=io.github.celluloid_player.Celluloid.desktop
-video/webm=io.github.celluloid_player.Celluloid.desktop
-video/x-flv=io.github.celluloid_player.Celluloid.desktop
-video/x-matroska=io.github.celluloid_player.Celluloid.desktop
-video/x-msvideo=io.github.celluloid_player.Celluloid.desktop
-video/x-ms-wmv=io.github.celluloid_player.Celluloid.desktop
+# Video -> Conchy Play
+video/mp4=conchy-play.desktop
+video/quicktime=conchy-play.desktop
+video/webm=conchy-play.desktop
+video/x-m4v=conchy-play.desktop
+video/x-matroska=conchy-play.desktop
+
+# Other local media -> FFplay
+audio/aac=conchy-ffplay.desktop
+audio/flac=conchy-ffplay.desktop
+audio/mp4=conchy-ffplay.desktop
+audio/mpeg=conchy-ffplay.desktop
+audio/ogg=conchy-ffplay.desktop
+audio/x-matroska=conchy-ffplay.desktop
+audio/x-ms-wma=conchy-ffplay.desktop
+audio/x-wav=conchy-ffplay.desktop
+video/mp2t=conchy-ffplay.desktop
+video/mpeg=conchy-ffplay.desktop
+video/ogg=conchy-ffplay.desktop
+video/x-flv=conchy-ffplay.desktop
+video/x-msvideo=conchy-ffplay.desktop
+video/x-ms-wmv=conchy-ffplay.desktop
 
 # PDF -> ONLYOFFICE when installed, otherwise Firefox
 application/pdf=org.onlyoffice.desktopeditors.desktop;firefox.desktop;

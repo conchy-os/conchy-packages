@@ -94,6 +94,8 @@ jobs:
                 conchy-vpnx \
                 xdg-desktop-portal-conchy \
                 conchy-files \
+                conchy-view \
+                conchy-play \
                 conchy-wm \
                 conchy-shell \
                 conchy-session \

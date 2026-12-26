@@ -1,12 +1,12 @@
 # Template file for 'conchy-desktop'
 pkgname=conchy-desktop
-version=20261220.6
-revision=2
+version=20261226
+revision=1
 depends="conchy-base conchy-de conchy-files conchy-shot conchy-dev
  xdg-desktop-portal xdg-user-dirs xdg-utils
  dconf gvfs libnotify ghostty wl-clipboard shared-mime-info
  fish-shell starship fastfetch herdr conchy-fetch zoxide
- firefox flatpak loupe celluloid mpv
+ firefox flatpak conchy-view conchy-play ffplay6
  nano btop git rsync curl unzip 7zip bsdtar ripgrep fd fzf bat eza jq
  docker docker-cli docker-compose docker-buildx lazydocker lazygit github-cli
  adwaita-icon-theme papirus-icon-theme xcursor-themes hicolor-icon-theme
@@ -58,6 +58,7 @@ do_install() {
 
 	# Default MIME associations
 	vinstall "${FILESDIR}/mimeapps.list" 644 etc/xdg mimeapps.list
+	vinstall "${FILESDIR}/conchy-ffplay.desktop" 644 usr/share/applications
 
 	# Docker daemon defaults & hardened proxy toggle helper
 	vinstall "${FILESDIR}/docker-daemon.json" 644 etc/docker daemon.json

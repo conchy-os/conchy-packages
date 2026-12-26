@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=FFplay
+GenericName=Media Player
+GenericName[ru]=Медиаплеер
+Exec=ffplay -autoexit -i %f
+TryExec=ffplay
+Icon=multimedia-video-player
+NoDisplay=true
+Terminal=false
+Categories=AudioVideo;Player;
+MimeType=audio/aac;audio/flac;audio/mp4;audio/mpeg;audio/ogg;audio/x-matroska;audio/x-ms-wma;audio/x-wav;video/mp2t;video/mpeg;video/ogg;video/x-flv;video/x-msvideo;video/x-ms-wmv;
