@@ -1,0 +1,50 @@
+# Template file for 'conchy-view'
+pkgname=conchy-view
+_commit=d57ba7a87f272f4c3fabca452a6fc214db407dc7
+_shell_commit=7538a67b3e5191dbb0b894919c792245fb13a5f0
+version=20261226+gd57ba7a
+revision=1
+build_style=cargo
+create_wrksrc=yes
+build_wrksrc="${pkgname}"
+make_build_args="--bin ${pkgname}"
+configure_args="--features asm"
+hostmakedepends="pkg-config git nasm"
+makedepends="wayland-devel libxkbcommon-devel libxcb-devel xcb-util-devel
+ xcb-util-wm-devel xcb-util-keysyms-devel xcb-util-renderutil-devel
+ xcb-util-image-devel libX11-devel libXext-devel libXcursor-devel libXi-devel
+ libXrandr-devel fontconfig-devel freetype-devel vulkan-loader-devel"
+depends="vulkan-loader mesa mesa-vulkan-lavapipe libxkbcommon-x11 dbus
+ shared-mime-info dejavu-fonts-ttf wl-clipboard"
+short_desc="Conchy image viewer for Wayland (d57ba7a8)"
+maintainer="Conchy OS Team <team@conchy-os.org>"
+license="GPL-3.0-or-later AND ISC AND MIT"
+homepage="https://github.com/conchy-os/${pkgname}"
+distfiles="${homepage}/archive/${_commit}.tar.gz>${pkgname}-${_commit}.tar.gz
+ https://github.com/conchy-os/conchy-shell/archive/${_shell_commit}.tar.gz>conchy-shell-${_shell_commit}.tar.gz"
+checksum="a98596d8e1695c95e018606ceee68e8b8411976d47c219d3d0285a1f033c2f50
+ ec86292b20a2ca4e1fa52d16ac073ce5b56937e6fdb0bb3d631d36098e45ee21"
+
+post_extract() {
+	mv "${pkgname}-${_commit}" "${pkgname}"
+	mv "conchy-shell-${_shell_commit}" conchy-shell
+}
+
+pre_check() {
+	export XDG_CONFIG_HOME="$(mktemp -d "${wrksrc}/xdg-config.XXXXXX")"
+	export XDG_CACHE_HOME="$(mktemp -d "${wrksrc}/xdg-cache.XXXXXX")"
+	export XDG_DATA_HOME="$(mktemp -d "${wrksrc}/xdg-data.XXXXXX")"
+	export XDG_STATE_HOME="$(mktemp -d "${wrksrc}/xdg-state.XXXXXX")"
+	unset WAYLAND_DISPLAY DISPLAY DBUS_SESSION_BUS_ADDRESS
+}
+
+do_install() {
+	vbin "target/${RUST_TARGET}/release/${pkgname}"
+	vinstall "data/${pkgname}.desktop" 644 usr/share/applications
+	vlicense THIRD_PARTY_NOTICES.md
+	vlicense ../conchy-shell/crates/assets/icons/LICENSE icons-LICENSE
+	vmkdir usr/share/conchy/build-info
+	printf 'pkg=%s\npkgname=%s\nversion=%s_%s\ncommit=%s\ndate=%s\n' \
+		"${pkgname}" "${pkgname}" "${version}" "${revision}" "${_commit}" "${version%%+*}" \
+		> "${DESTDIR}/usr/share/conchy/build-info/${pkgname}"
+}
