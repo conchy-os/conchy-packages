@@ -18,7 +18,7 @@ Official package build definitions for **Conchy OS**:
 | `xdg-desktop-portal-conchy` | `conchy-os/conchy-portal` + `conchy-config` | Portal daemon in `/usr/libexec`, `.portal`, `conchy-portals.conf`, D-Bus `.service` files |
 | `conchy-files` | `conchy-os/conchy-files` + `conchy-config` + `conchy-portal` | File manager, `.desktop`, `org.freedesktop.FileManager1.service` |
 | `conchy-view` | `conchy-os/conchy-view` + `conchy-shell` | Image viewer including AVIF, JPEG XL and camera RAW |
-| `conchy-play` | `conchy-os/conchy-play` + `conchy-shell` + `rpv` | Video player for MP4, M4V, MOV, MKV and WebM |
+| `conchy-play` | `conchy-os/conchy-play` + `conchy-shell` + `rpv` | Video player for MP4, M4V, MOV, MKV and WebM with Vulkan Video, Intel VA-API and software decoding |
 | `conchy-shot` | `conchy-os/conchy-shot` | Screenshot and annotation utility |
 | `conchy-lock` | `conchy-os/conchy-lock` | `ext-session-lock-v1` locker + `/etc/pam.d/conchy-lock` |
 | `conchy-vpnx` | `conchy-os/conchy-vpnx` | `conchy-vpnxd`, `conchy-vpnx`, `conchy-vpnx-tun`, D-Bus & runit helpers |
