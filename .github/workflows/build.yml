@@ -101,6 +101,7 @@ jobs:
                 conchy-session \
                 intel-thc-hid-dkms \
                 herdr \
+                quill-bin \
                 zed \
                 conchy-fetch \
                 conchy-base \
