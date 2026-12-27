@@ -95,6 +95,7 @@ jobs:
                 xdg-desktop-portal-conchy \
                 conchy-files \
                 conchy-view \
+                conchy-draw \
                 conchy-play \
                 conchy-wm \
                 conchy-shell \

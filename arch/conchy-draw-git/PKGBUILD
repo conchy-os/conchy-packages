@@ -1,0 +1,62 @@
+# Maintainer: Conchy OS Team <team@conchy-os.org>
+_pkgname=conchy-draw
+pkgname="${_pkgname}-git"
+pkgver=20261227.r0
+pkgrel=1
+pkgdesc="Native GPUI drawing editor for Conchy OS"
+arch=('x86_64')
+# GCC LTO hides the wayland-backend C trampoline from rust-lld. Cargo uses ThinLTO.
+options=('!lto')
+url="https://github.com/conchy-os/conchy-draw"
+license=('GPL-3.0-or-later' 'ISC' 'MIT')
+depends=('wayland' 'libxkbcommon' 'libxkbcommon-x11' 'vulkan-icd-loader'
+         'vulkan-swrast' 'mesa' 'dbus' 'fontconfig' 'noto-fonts'
+         'shared-mime-info' 'xdg-desktop-portal')
+makedepends=('cargo' 'git' 'pkgconf' 'libxcb' 'xcb-util' 'xcb-util-wm'
+             'xcb-util-keysyms' 'xcb-util-renderutil' 'xcb-util-image')
+provides=("${_pkgname}")
+conflicts=("${_pkgname}")
+_shell_commit=7538a67b3e5191dbb0b894919c792245fb13a5f0
+source=("conchy-draw::git+${url}.git"
+        "conchy-shell::git+https://github.com/conchy-os/conchy-shell.git#commit=${_shell_commit}")
+sha256sums=('SKIP' 'SKIP')
+_draw="conchy-draw"
+
+pkgver() {
+    cd "${srcdir}/conchy-draw"
+    printf '%s.r%s.%s' \
+        "$(git log -1 --format=%cd --date=format:%Y%m%d)" \
+        "$(git rev-list --count HEAD)" \
+        "$(git rev-parse --short=7 HEAD)"
+}
+
+prepare() {
+    cd "${srcdir}/${_draw}"
+    cargo fetch --locked --target "$(rustc -vV | sed -n 's/host: //p')"
+}
+
+build() {
+    cd "${srcdir}/${_draw}"
+    CARGO_TARGET_DIR=target cargo build --frozen --release
+}
+
+check() {
+    cd "${srcdir}/${_draw}"
+    export XDG_CONFIG_HOME="$(mktemp -d "${srcdir}/xdg-config.XXXXXX")"
+    unset WAYLAND_DISPLAY DISPLAY DBUS_SESSION_BUS_ADDRESS
+    CARGO_TARGET_DIR=target cargo test --frozen --release
+}
+
+package() {
+    cd "${srcdir}/${_draw}"
+    install -Dm755 target/release/conchy-draw "${pkgdir}/usr/bin/conchy-draw"
+    install -Dm644 data/conchy-draw.desktop "${pkgdir}/usr/share/applications/conchy-draw.desktop"
+    install -Dm644 data/conchy-draw.xml "${pkgdir}/usr/share/mime/packages/conchy-draw.xml"
+    install -Dm644 data/conchy-draw.svg "${pkgdir}/usr/share/icons/hicolor/scalable/apps/conchy-draw.svg"
+    install -Dm644 "${srcdir}/conchy-shell/crates/assets/icons/LICENSE" "${pkgdir}/usr/share/licenses/${pkgname}/icons-LICENSE"
+    install -Dm644 data/rough-LICENSE "${pkgdir}/usr/share/licenses/${pkgname}/rough-LICENSE"
+    install -dm755 "${pkgdir}/usr/share/conchy/build-info"
+    printf 'pkg=%s\npkgname=%s\nversion=%s-%s\ncommit=%s\nshell_commit=%s\ndate=%s\n' \
+        "${pkgname}" "${_pkgname}" "${pkgver}" "${pkgrel}" "$(git rev-parse HEAD)" "${_shell_commit}" "${pkgver%%.*}" \
+        > "${pkgdir}/usr/share/conchy/build-info/${_pkgname}"
+}

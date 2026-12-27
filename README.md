@@ -18,6 +18,7 @@ Official package build definitions for **Conchy OS**:
 | `xdg-desktop-portal-conchy` | `conchy-os/conchy-portal` + `conchy-config` | Portal daemon in `/usr/libexec`, `.portal`, `conchy-portals.conf`, D-Bus `.service` files |
 | `conchy-files` | `conchy-os/conchy-files` + `conchy-config` + `conchy-portal` | File manager, `.desktop`, `org.freedesktop.FileManager1.service` |
 | `conchy-view` | `conchy-os/conchy-view` + `conchy-shell` | Image viewer including AVIF, JPEG XL and camera RAW |
+| `conchy-draw` | [`conchy-os/conchy-draw`](https://github.com/conchy-os/conchy-draw) + `conchy-shell` | Native GPUI drawing editor, default handler for .excalidraw |
 | `conchy-play` | `conchy-os/conchy-play` + `conchy-shell` + `rpv` | Video player for MP4, M4V, MOV, MKV and WebM with Vulkan Video, Intel VA-API and software decoding |
 | `conchy-shot` | `conchy-os/conchy-shot` | Screenshot and annotation utility |
 | `conchy-lock` | `conchy-os/conchy-lock` | `ext-session-lock-v1` locker + `/etc/pam.d/conchy-lock` |
@@ -51,6 +52,7 @@ for pkg in \
   conchy-vpnx \
   conchy-files \
   conchy-view \
+  conchy-draw \
   conchy-play \
   conchy-wm \
   conchy-shell \
@@ -65,7 +67,7 @@ Install from the generated local repository onto a clean Void Linux system:
 
 ```sh
 xbps-install --repository=/path/to/void-packages/hostdir/binpkgs \
-  conchy-session conchy-lock conchy-shot xdg-desktop-portal-conchy conchy-vpnx conchy-files conchy-view conchy-play
+  conchy-session conchy-lock conchy-shot xdg-desktop-portal-conchy conchy-vpnx conchy-files conchy-view conchy-play conchy-draw
 ```
 
 ## Desktop media defaults on Void
