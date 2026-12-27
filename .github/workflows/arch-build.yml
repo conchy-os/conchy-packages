@@ -90,6 +90,7 @@ jobs:
                 conchy-vpnx-git \
                 xdg-desktop-portal-conchy-git \
                 conchy-files-git \
+                conchy-draw-git \
                 conchy-wm-git \
                 conchy-shell-git \
                 conchy-session-git \

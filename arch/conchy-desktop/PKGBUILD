@@ -1,6 +1,6 @@
 # Maintainer: Conchy OS Team <team@conchy-os.org>
 pkgname=conchy-desktop
-pkgver=20261209.1
+pkgver=20261227
 pkgrel=1
 pkgdesc="Full Conchy OS Wayland desktop environment metapackage for Arch Linux"
 arch=('any')
@@ -10,6 +10,7 @@ depends=(
     'conchy-base'
     'conchy-shell'
     'conchy-files'
+    'conchy-draw'
     'conchy-shot'
     'conchy-rec'
     'conchy-skill'

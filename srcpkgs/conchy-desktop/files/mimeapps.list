@@ -1,4 +1,5 @@
 [Default Applications]
+application/vnd.excalidraw+json=conchy-draw.desktop
 # Images -> Conchy View
 image/apng=conchy-view.desktop
 image/avif=conchy-view.desktop

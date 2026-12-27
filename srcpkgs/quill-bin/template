@@ -1,0 +1,41 @@
+# Template file for 'quill-bin'
+pkgname=quill-bin
+version=2026.1226.7556
+revision=1
+archs="x86_64"
+wrksrc="quill-linux-x86_64"
+depends="gtk+3 libwebkit2gtk41 glib libxkbcommon-x11 libXcomposite libXdamage libXrandr libXtst
+ alsa-lib libpulseaudio libstdc++ wayland vulkan-loader hicolor-icon-theme"
+# Upstream ships a private, matching TDLib, FFmpeg and calls runtime.
+nostrip=yes
+noverifyrdeps=yes
+noshlibprovides=yes
+short_desc="Unofficial Telegram client using GPUI and TDLib (beta, 22e4770)"
+maintainer="Conchy OS Team <team@conchy-os.org>"
+license="MIT, BSL-1.0, LGPL-2.1-or-later, LGPL-3.0-only"
+homepage="https://github.com/shinycake/quill"
+distfiles="${homepage}/releases/download/v${version}/quill-linux-x86_64-bundle.tar.gz>quill-${version}-linux-x86_64.tar.gz"
+checksum=2724576134196114ce0b42c39c46f24bb563d83ddfa9581d669b9ccf40bf866b
+
+do_install() {
+	local bin
+	for bin in quill quill-webview ffmpeg ffprobe; do
+		vinstall "${bin}" 755 usr/lib/quill
+	done
+	vcopy lib usr/lib/quill
+	vmkdir usr/bin
+	ln -s ../lib/quill/quill "${DESTDIR}/usr/bin/quill"
+	vmkdir usr/share
+	vcopy share/applications usr/share
+	vcopy share/icons usr/share
+	vlicense LICENSE
+	vlicense THIRD_PARTY.md
+	vlicense THIRD_PARTY_LICENSES.md
+	vcopy licenses "usr/share/licenses/${pkgname}"
+
+	vmkdir usr/share/conchy/build-info
+	printf 'pkg=%s\npkgname=%s\nversion=%s_%s\ncommit=%s\ndate=%s\n' \
+		"${pkgname}" "${pkgname}" "${version}" "${revision}" \
+		"22e4770c8d9adb082589ab66d512e9a13975c15d" "20261226" \
+		> "${DESTDIR}/usr/share/conchy/build-info/${pkgname}"
+}

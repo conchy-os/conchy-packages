@@ -82,6 +82,7 @@ Every installed package records its exact upstream commit and build date in `/us
 - `conchy-greet-git` — Wayland layer-shell greeter for `greetd`
 - `conchy-idle-git` — Idle management and pre-sleep locking daemon
 - `conchy-shot-git` — Wayland screenshot and annotation tool
+- `conchy-draw-git` — Native drawing editor with Excalidraw support
 - `conchy-rec-git` — Wayland PipeWire screen recorder CLI
 - `conchy-winrun-git` — Windows application and Wine/Proton prefix launcher
 - `conchy-skill-git` — Agent skill and desktop automation CLI
