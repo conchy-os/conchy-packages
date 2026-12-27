@@ -11,8 +11,17 @@ Build the Conchy OS desktop from package recipes. [Void Linux templates](srcpkgs
 | [conchy-base](srcpkgs/conchy-base/template) | Base system packages |
 | [conchy-de](srcpkgs/conchy-de/template) | Wayland desktop services |
 | [conchy-desktop](srcpkgs/conchy-desktop/template) | Desktop applications, fonts, tools and file associations |
+| [conchy-laptop](srcpkgs/conchy-laptop/template) | Power profiles, battery, fingerprint and backlight support |
 
 For a local component override, use [Conchy Dev](https://github.com/conchy-os/conchy-dev). For a clean build, follow the [XBPS workflow](.github/workflows/build.yml).
+
+### Performance on external power
+
+The Void `conchy-laptop` package enables [conchy-performance](srcpkgs/conchy-laptop/files/performance) through `conchy-system`. It follows the active profile and UPower's battery status on the system bus. It never selects a profile, inspects running games or changes CPU affinity.
+
+While Performance is selected on external power, it requests zero wake latency on local PCIe NVMe controllers with a positive latency tolerance. This can increase power use and drive temperature. With active disk swap it enables zswap when available and lowers the kernel's default swappiness from 60 to 10. It leaves custom swappiness values and systems using zram alone. It never cycles swap or flushes caches.
+
+Switching profiles, unplugging, losing a power service or stopping the helper restores the values it changed, unless another tool has since changed them. Existing compressed pages can remain in RAM after zswap is disabled. To opt out, set `service "conchy-performance" enabled=false` in a local override under `/etc/conchy/system.d/` and run `conchy-system apply`.
 
 ## Selected components
 

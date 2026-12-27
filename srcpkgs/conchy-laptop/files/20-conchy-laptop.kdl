@@ -3,3 +3,5 @@
 // Avoids TLP to prevent conflicts with power-profiles-daemon.
 
 service "power-profiles-daemon" enabled=true
+// Memory and NVMe latency settings follow Performance on AC.
+service "conchy-performance" enabled=true

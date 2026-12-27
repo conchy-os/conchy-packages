@@ -1,7 +1,11 @@
 # Template file for 'conchy-laptop'
 pkgname=conchy-laptop
-version=20261218.1
+version=20261227
 revision=1
+build_style=cargo
+create_wrksrc=yes
+hostmakedepends="pkg-config"
+makedepends="dbus-devel"
 depends="conchy-base
  power-profiles-daemon upower fprintd libfprint brightnessctl
  intel-thc-hid-dkms"
@@ -10,7 +14,14 @@ maintainer="Conchy OS Team <team@conchy-os.org>"
 license="GPL-3.0-or-later"
 homepage="https://github.com/conchy-os/conchy-packages"
 
+post_extract() {
+	cp "${FILESDIR}"/performance/Cargo.{toml,lock} .
+	cp -r "${FILESDIR}/performance/src" .
+}
+
 do_install() {
+	vinstall "target/${RUST_TARGET}/release/conchy-performance" 755 usr/libexec
+	vsv conchy-performance
 	vinstall "${FILESDIR}/20-conchy-laptop.kdl" 644 usr/share/conchy/system
 
 	vmkdir usr/share/conchy/build-info
