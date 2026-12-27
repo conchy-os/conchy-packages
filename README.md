@@ -1,13 +1,20 @@
-# conchy-packages
+# Conchy Packages
 
-Official package build definitions for **Conchy OS**:
+Build the Conchy OS desktop from package recipes. [Void Linux templates](srcpkgs) target x86_64 glibc. [Arch Linux recipes](arch/README.md) are maintained separately.
 
-- **Void Linux (`xbps-src` templates — Primary):** Package templates under `srcpkgs/` targeting Void Linux **`glibc`** (`x86_64` only; no `musl` builds).
-- **Arch Linux (`PKGBUILD`s — Secondary Target):** `arch/<pkg>-git/PKGBUILD` recipes and metapackages for Arch-based distributions, published both as a GitHub Pages `[conchy]` pacman repository (`arch/x86_64/`) and as `-git` AUR packages (see [arch/README.md](arch/README.md)).
+[Conchy OS](https://github.com/conchy-os/conchy-os) · [Updater](https://github.com/conchy-os/conchy-pkg) · [Developer tools](https://github.com/conchy-os/conchy-dev) · [Installer](https://github.com/conchy-os/conchy-install)
 
----
+## Start with a metapackage
 
-## Packages (`srcpkgs/`)
+| Recipe | What it brings in |
+| --- | --- |
+| [conchy-base](srcpkgs/conchy-base/template) | Base system packages |
+| [conchy-de](srcpkgs/conchy-de/template) | Wayland desktop services |
+| [conchy-desktop](srcpkgs/conchy-desktop/template) | Desktop applications, fonts, tools and file associations |
+
+For a local component override, use [Conchy Dev](https://github.com/conchy-os/conchy-dev). For a clean build, follow the [XBPS workflow](.github/workflows/build.yml).
+
+## Selected components
 
 | Package | Upstream Source | Notes |
 |---|---|---|
@@ -31,7 +38,7 @@ Official package build definitions for **Conchy OS**:
 
 Conchy OS is a **continuous rolling release** with no semantic version numbers:
 
-- `version=YYYYMMDD` (`YYYYMMDD.1` for a second build on the same day; `revision` for packaging-only rebuilds)
+- Date-based versions use `YYYYMMDD`, an optional same-day counter and source revision metadata. Packaging-only rebuilds increment `revision`.
 - Upstream commit hashes are pinned via `_commit`, recorded in `short_desc`, and written to `/usr/share/conchy/build-info/<pkgname>`
 
 ---

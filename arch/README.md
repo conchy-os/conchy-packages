@@ -1,59 +1,21 @@
-# Conchy OS for Arch Linux (`arch/`)
+# Conchy desktop packages for Arch Linux
 
-Arch Linux packaging for **Conchy OS** (decision **D8**): Conchy OS publishes **both** a pre-built `pacman` binary repository hosted on GitHub Pages **and** `-git` `PKGBUILD`s for the Arch User Repository (AUR).
+[Conchy Packages](../README.md) · [Void templates](../srcpkgs) · [Arch build workflow](../.github/workflows/arch-build.yml)
 
-> **Note:** Void Linux (`glibc`) remains Conchy OS's primary target (`srcpkgs/`). Arch Linux (`systemd`, `pacman`) is supported as a secondary target.
+Arch Linux is a secondary target. Each directory contains a PKGBUILD for a component or a metapackage. Start with [conchy-desktop](conchy-desktop/PKGBUILD) to see the desktop dependencies or [conchy-wm-git](conchy-wm-git/PKGBUILD) for a single component.
 
----
+## Build one package
 
-## Option 1: Pre-built `[conchy]` Pacman Repository (Recommended)
-
-Add the `[conchy]` repository to `/etc/pacman.conf`:
-
-```ini
-[conchy]
-SigLevel = Optional TrustAll
-Server = https://conchy-os.github.io/conchy-packages/arch/$arch
-```
-
-Then refresh package databases and install the desktop stack:
-
-```sh
-sudo pacman -Syu conchy-desktop
-```
-
-Optional profiles:
-
-```sh
-# Laptop power profiles (power-profiles-daemon, upower, fprintd, brightnessctl)
-sudo pacman -S conchy-laptop
-
-# Gaming (requires [multilib] enabled in /etc/pacman.conf)
-sudo pacman -S conchy-gaming
-```
-
-`conchy-desktop` automatically pulls in `snap-pac`, `snapper`, and `conchy-snap-boot` so every `pacman` upgrade creates a Btrfs pre/post snapshot bootable from Limine.
-
----
-
-## Option 2: Building from AUR (`-git` Packages)
-
-Every first-party Conchy OS component is packaged as `<pkgname>-git` with `provides=('<pkgname>')` and `conflicts=('<pkgname>')`, so metapackages resolve seamlessly against either the `[conchy]` repo or AUR builds.
-
-Install with an AUR helper (`paru` or `yay`):
-
-```sh
-paru -S conchy-desktop
-```
-
-Or build an individual component locally from this repository:
+Review its PKGBUILD, then run the following from the root of this repository in an Arch build environment.
 
 ```sh
 cd arch/conchy-wm-git
-makepkg -si
+makepkg -s
 ```
 
----
+## Binary packages and AUR submissions
+
+The build workflow targets `https://conchy-os.github.io/conchy-packages/arch/$arch`. Check that the repository is available for your architecture and verify its signing configuration before using it. The recipes here can also be used to prepare AUR submissions.
 
 ## Rolling Versioning
 
