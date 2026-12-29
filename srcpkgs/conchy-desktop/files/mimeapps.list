@@ -1,4 +1,9 @@
 [Default Applications]
+# Windows programs and installers
+application/x-msdownload=conchy-winrun.desktop
+application/x-ms-dos-executable=conchy-winrun.desktop
+application/vnd.microsoft.portable-executable=conchy-winrun.desktop
+application/x-msi=conchy-winrun.desktop
 application/vnd.excalidraw+json=conchy-draw.desktop
 # Images -> Conchy View
 image/apng=conchy-view.desktop
