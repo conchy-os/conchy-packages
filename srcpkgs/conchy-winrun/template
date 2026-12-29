@@ -1,18 +1,18 @@
 # Template file for 'conchy-winrun'
 pkgname=conchy-winrun
-_commit=7464e9f99200742526176f1541b67f318f6d219d
-version=20261216.3+g7464e9f
+_commit=dfce7d0c7c5be2381b4983f62411c9dd1562a205
+version=20261230+gdfce7d0
 revision=1
 build_style=cargo
 wrksrc="conchy-winrun-${_commit}"
 hostmakedepends="pkg-config"
 depends="wine winetricks dbus"
-short_desc="Windows application and Wine/Proton prefix launcher for Conchy OS"
+short_desc="Windows application and Wine/Proton prefix launcher for Conchy OS (dfce7d0c)"
 maintainer="Conchy OS Team <team@conchy-os.org>"
 license="GPL-3.0-or-later"
 homepage="https://github.com/conchy-os/conchy-winrun"
 distfiles="${homepage}/archive/${_commit}.tar.gz>conchy-winrun-${version}.tar.gz"
-checksum=088a919572ae80537ca3c1e2890f390ec6c5d2bba9f4d9694bf720b927288af5
+checksum=2509ee03317bc03fbe7617a6f9892ee0d7ce718e176f5a8dec4e0c4a0ef9b5f6
 
 pre_check() {
 	export HOME="$(mktemp -d "${wrksrc}/home.XXXXXX")"
@@ -23,6 +23,7 @@ pre_check() {
 
 do_install() {
 	vbin "target/${RUST_TARGET}/release/conchy-winrun"
+	vinstall resources/conchy-winrun.desktop 644 usr/share/applications
 	vmkdir usr/share/conchy/build-info
 	printf 'pkg=%s\npkgname=%s\nversion=%s_%s\ncommit=%s\ndate=%s\n' \
 		"${pkgname}" "${pkgname}" "${version}" "${revision}" "${_commit}" "${version%%.*}" \
