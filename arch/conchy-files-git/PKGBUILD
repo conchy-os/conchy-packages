@@ -2,7 +2,7 @@
 _pkgname=conchy-files
 pkgname="${_pkgname}-git"
 pkgver=20261209.r0.0000000
-pkgrel=1
+pkgrel=2
 pkgdesc="GPUI file manager and disk analyzer for Conchy OS"
 arch=('x86_64')
 url="https://github.com/conchy-os/conchy-files"
@@ -59,6 +59,7 @@ package() {
     install -Dm755 target/release/conchy-files "${pkgdir}/usr/bin/conchy-files"
     install -Dm644 data/files.kdl "${pkgdir}/usr/share/conchy/defaults/files.kdl"
     install -Dm644 data/conchy-files.desktop "${pkgdir}/usr/share/applications/conchy-files.desktop"
+    install -Dm644 data/conchy-files.svg "${pkgdir}/usr/share/icons/hicolor/scalable/apps/conchy-files.svg"
     install -Dm644 data/org.freedesktop.FileManager1.service \
         "${pkgdir}/usr/share/dbus-1/services/org.freedesktop.FileManager1.service"
 

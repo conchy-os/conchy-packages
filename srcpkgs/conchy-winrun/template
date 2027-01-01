@@ -2,7 +2,7 @@
 pkgname=conchy-winrun
 _commit=dfce7d0c7c5be2381b4983f62411c9dd1562a205
 version=20261230+gdfce7d0
-revision=1
+revision=2
 build_style=cargo
 wrksrc="conchy-winrun-${_commit}"
 hostmakedepends="pkg-config"
@@ -24,6 +24,9 @@ pre_check() {
 do_install() {
 	vbin "target/${RUST_TARGET}/release/conchy-winrun"
 	vinstall resources/conchy-winrun.desktop 644 usr/share/applications
+	# The pinned source predates the application icon.
+	sed -i "s/^Icon=.*/Icon=${pkgname}/" "${DESTDIR}/usr/share/applications/${pkgname}.desktop"
+	vinstall "${FILESDIR}/${pkgname}.svg" 644 usr/share/icons/hicolor/scalable/apps
 	vmkdir usr/share/conchy/build-info
 	printf 'pkg=%s\npkgname=%s\nversion=%s_%s\ncommit=%s\ndate=%s\n' \
 		"${pkgname}" "${pkgname}" "${version}" "${revision}" "${_commit}" "${version%%.*}" \

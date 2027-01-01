@@ -3,7 +3,7 @@ pkgname=conchy-view
 _commit=d57ba7a87f272f4c3fabca452a6fc214db407dc7
 _shell_commit=7538a67b3e5191dbb0b894919c792245fb13a5f0
 version=20261226+gd57ba7a
-revision=1
+revision=2
 build_style=cargo
 create_wrksrc=yes
 build_wrksrc="${pkgname}"
@@ -41,6 +41,9 @@ pre_check() {
 do_install() {
 	vbin "target/${RUST_TARGET}/release/${pkgname}"
 	vinstall "data/${pkgname}.desktop" 644 usr/share/applications
+	# The pinned source predates the application icon.
+	sed -i "s/^Icon=.*/Icon=${pkgname}/" "${DESTDIR}/usr/share/applications/${pkgname}.desktop"
+	vinstall "${FILESDIR}/${pkgname}.svg" 644 usr/share/icons/hicolor/scalable/apps
 	vlicense THIRD_PARTY_NOTICES.md
 	vlicense ../conchy-shell/crates/assets/icons/LICENSE icons-LICENSE
 	vmkdir usr/share/conchy/build-info

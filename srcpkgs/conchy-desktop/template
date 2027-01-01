@@ -1,7 +1,7 @@
 # Template file for 'conchy-desktop'
 pkgname=conchy-desktop
 version=20261227
-revision=2
+revision=3
 depends="conchy-base conchy-de conchy-files conchy-winrun conchy-shot conchy-dev
  xdg-desktop-portal xdg-user-dirs xdg-utils
  dconf gvfs libnotify ghostty wl-clipboard shared-mime-info
@@ -32,6 +32,7 @@ do_install() {
 	vinstall "${FILESDIR}/firefox-policies.json" 644 etc/firefox/policies policies.json
 	vinstall "${FILESDIR}/20-conchy-connectivity.conf" 644 etc/NetworkManager/conf.d
 	vinstall "${FILESDIR}/conchy-wifi-login.desktop" 644 usr/share/applications
+	vinstall "${FILESDIR}/conchy-wifi-login.svg" 644 usr/share/icons/hicolor/scalable/apps
 	vinstall "${FILESDIR}/greetd-config.toml" 644 usr/share/conchy/greetd config.toml
 	vinstall "${FILESDIR}/10-conchy-logind.conf" 644 etc/elogind/logind.conf.d 10-conchy.conf
 	vinstall "${FILESDIR}/gtk-settings.ini" 644 etc/skel/.config/gtk-3.0 settings.ini

@@ -2,7 +2,7 @@
 _pkgname=conchy-winrun
 pkgname="${_pkgname}-git"
 pkgver=20261209.r0.0000000
-pkgrel=2
+pkgrel=3
 pkgdesc="Windows application and Wine/Proton prefix launcher for Conchy OS"
 arch=('x86_64')
 url="https://github.com/conchy-os/conchy-winrun"
@@ -51,6 +51,7 @@ package() {
     install -Dm755 target/release/conchy-winrun "${pkgdir}/usr/bin/conchy-winrun"
 
     install -Dm644 resources/conchy-winrun.desktop "${pkgdir}/usr/share/applications/conchy-winrun.desktop"
+    install -Dm644 resources/conchy-winrun.svg "${pkgdir}/usr/share/icons/hicolor/scalable/apps/conchy-winrun.svg"
     install -Dm644 /dev/stdin "${pkgdir}/etc/xdg/conchy-mimeapps.list" <<'EOF'
 [Default Applications]
 application/x-msdownload=conchy-winrun.desktop
